@@ -1,0 +1,22 @@
+<resources>
+    <color name="petrol">#075E54</color>
+    <string name="app_name">Eco Mapello</string>
+    <string name="shortcut_ritirooggi">Ritiro oggi</string>
+    <string name="shortcut_ritirodomani">Ritiro domani</string>
+    <string name="shortcut_esposizionestasera">Esponi stasera</string>
+    <string name="shortcut_esposizionedomanisera">Esponi domani sera</string>
+    <string name="widget_description">Cosa esporre stasera e quando passa la raccolta.</string>
+    <style name="BaseAppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FAF9F3</item>
+        <item name="android:colorAccent">#075E54</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#FAF9F3</item>
+    </style>
+    <!-- Android 8.0 has light navigation icons only. -->
+    <style name="AppTheme" parent="BaseAppTheme">
+        <item name="android:navigationBarColor">@color/petrol</item>
+    </style>
+    <!-- Theme overlay for the time dialog; TVs swap the clock dial for spinners. -->
+    <style name="TimeInput" />
+</resources>

@@ -1,0 +1,4 @@
+<resources>
+    <bool name="rail">false</bool>
+    <bool name="two_panes">false</bool>
+</resources>

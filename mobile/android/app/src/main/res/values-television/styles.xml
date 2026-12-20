@@ -1,0 +1,9 @@
+<resources>
+    <!-- A D-pad cannot drive the clock dial. -->
+    <style name="TimeInput">
+        <item name="android:timePickerStyle">@style/TimeSpinner</item>
+    </style>
+    <style name="TimeSpinner" parent="android:Widget.Material.Light.TimePicker">
+        <item name="android:timePickerMode">spinner</item>
+    </style>
+</resources>

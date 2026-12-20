@@ -1,0 +1,52 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace = 'io.iteralabs.ecocalendario'
+    compileSdk = 36
+    defaultConfig {
+        applicationId = 'io.iteralabs.ecocalendario.offline'
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 3
+        versionName = '1.1.0'
+    }
+    buildFeatures { buildConfig = true }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main.res.srcDir layout.buildDirectory.dir('generated/icons').get().asFile
+        main.assets.srcDir layout.buildDirectory.dir('generated/documents').get().asFile
+        test.resources.srcDir '../../shared'
+    }
+}
+
+// Android shortcut intents require a literal package, not a string resource.
+def targetPackage = android.defaultConfig.applicationId
+def prepareShortcuts = tasks.register('prepareShortcuts', Sync) {
+    inputs.property('targetPackage', targetPackage)
+    from('src/main/shortcuts.xml') {
+        filter(org.apache.tools.ant.filters.ReplaceTokens, tokens: [APP_ID: targetPackage])
+    }
+    into layout.buildDirectory.dir('generated/icons/xml')
+}
+def prepareIcons = tasks.register('prepareIcons', Sync) {
+    from('../../shared') { include 'icon.png' }
+    from('../../../frontend/public/img') { include 'mapello.webp' }
+    into layout.buildDirectory.dir('generated/icons/drawable-nodpi')
+}
+def prepareDocuments = tasks.register('prepareDocuments', Sync) {
+    from('../../../LICENSE') { rename { 'OPEN_SOURCE_NOTICES.txt' } }
+    from('../../../frontend/public/mobile/privacy.html')
+    from('../../shared/guide.json')
+    inputs.file('../../../frontend/public/mobile/privacy.html')
+    inputs.file('../../shared/guide.json')
+    into layout.buildDirectory.dir('generated/documents')
+}
+tasks.named('preBuild') { dependsOn prepareIcons, prepareDocuments, prepareShortcuts }
+
+dependencies {
+    implementation project(':calendar')
+    testImplementation 'junit:junit:4.13.2'
+}

@@ -1,0 +1,4 @@
+<resources>
+    <dimen name="safe_horizontal">0dp</dimen>
+    <dimen name="safe_vertical">0dp</dimen>
+</resources>

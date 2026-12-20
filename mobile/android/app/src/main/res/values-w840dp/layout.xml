@@ -1,0 +1,3 @@
+<resources>
+    <bool name="two_panes">true</bool>
+</resources>

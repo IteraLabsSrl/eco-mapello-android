@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="ritiroOggi" android:enabled="true"
+        android:icon="@drawable/calendar" android:shortcutShortLabel="@string/shortcut_ritirooggi">
+        <intent android:action="io.iteralabs.ecocalendario.ritiroOggi"
+            android:targetPackage="@APP_ID@"
+            android:targetClass="io.iteralabs.ecocalendario.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="ritiroDomani" android:enabled="true"
+        android:icon="@drawable/calendar" android:shortcutShortLabel="@string/shortcut_ritirodomani">
+        <intent android:action="io.iteralabs.ecocalendario.ritiroDomani"
+            android:targetPackage="@APP_ID@"
+            android:targetClass="io.iteralabs.ecocalendario.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="esposizioneStasera" android:enabled="true"
+        android:icon="@drawable/calendar" android:shortcutShortLabel="@string/shortcut_esposizionestasera">
+        <intent android:action="io.iteralabs.ecocalendario.esposizioneStasera"
+            android:targetPackage="@APP_ID@"
+            android:targetClass="io.iteralabs.ecocalendario.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="esposizioneDomaniSera" android:enabled="true"
+        android:icon="@drawable/calendar" android:shortcutShortLabel="@string/shortcut_esposizionedomanisera">
+        <intent android:action="io.iteralabs.ecocalendario.esposizioneDomaniSera"
+            android:targetPackage="@APP_ID@"
+            android:targetClass="io.iteralabs.ecocalendario.MainActivity" />
+    </shortcut>
+</shortcuts>

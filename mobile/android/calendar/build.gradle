@@ -1,0 +1,20 @@
+plugins { id 'com.android.library' }
+
+android {
+    namespace = 'io.iteralabs.ecocalendario.calendar'
+    compileSdk = 36
+    defaultConfig { minSdk = 26 }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    sourceSets {
+        main.assets.srcDir layout.buildDirectory.dir('generated/calendar').get().asFile
+    }
+}
+
+def prepareCalendar = tasks.register('prepareCalendar', Sync) {
+    from('../../shared') { include 'mapello.json' }
+    into layout.buildDirectory.dir('generated/calendar')
+}
+tasks.named('preBuild') { dependsOn prepareCalendar }
