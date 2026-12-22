@@ -69,7 +69,43 @@ public final class Reminder extends BroadcastReceiver {
         if (time == null && rules(context).isEmpty()) context.getSystemService(NotificationManager.class).cancelAll();
     }
 
+    // A check applies to one collection date in one profile, never to the recurring rules.
+    private static String doneKey(CalendarData data) { return "done." + data.profileKey(); }
+
+    private static LocalDate doneDate(Context context, CalendarData data) {
+        String saved = prefs(context).getString(doneKey(data), null);
+        if (saved == null) return null;
+        try { return LocalDate.parse(saved); }
+        catch (DateTimeException badDate) { return null; }
+    }
+
+    static boolean isDone(Context context, LocalDate pickup) {
+        return pickup.equals(doneDate(context, CalendarData.get(context)));
+    }
+
+    static void setDone(Context context, LocalDate pickup, boolean done) {
+        CalendarData data = CalendarData.get(context);
+        if (done && (data.on(pickup).isEmpty() || !pickup.equals(LocalDate.now(ROME).plusDays(1)))) return;
+        prefs(context).edit().putString(doneKey(data), done ? pickup.toString() : null).apply();
+        reschedulePickup(context, pickup);
+        WasteWidget.refresh(context);
+    }
+
+    static void forgetImported(Context context, String id) {
+        prefs(context).edit().remove("done.import-" + id).apply();
+    }
+
+    static void profileChanged(Context context) {
+        context.getSystemService(NotificationManager.class).cancelAll();
+        scheduleNext(context, Instant.now());
+    }
+
     static void calendarChanged(Context context, LocalDate pickup) {
+        if (isDone(context, pickup)) prefs(context).edit().remove(doneKey(CalendarData.get(context))).apply();
+        reschedulePickup(context, pickup);
+    }
+
+    private static void reschedulePickup(Context context, LocalDate pickup) {
         scheduleNext(context, Instant.now());
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         for (var notification : manager.getActiveNotifications()) {
@@ -85,7 +121,8 @@ public final class Reminder extends BroadcastReceiver {
     }
 
     private static void scheduleNext(Context context, Instant now) {
-        replaceAlarm(context, ReminderRules.next(CalendarData.get(context), rules(context), now));
+        CalendarData data = CalendarData.get(context);
+        replaceAlarm(context, ReminderRules.next(data, rules(context), now, doneDate(context, data)));
     }
 
     private static void replaceAlarm(Context context, Instant scheduled) {
@@ -117,7 +154,8 @@ public final class Reminder extends BroadcastReceiver {
 
     private static void restore(Context context, Instant now) {
         Instant scheduled = scheduledAt(context);
-        if (scheduled != null && !ReminderRules.due(CalendarData.get(context), rules(context), scheduled, now).isEmpty()) {
+        CalendarData data = CalendarData.get(context);
+        if (scheduled != null && !ReminderRules.due(data, rules(context), scheduled, now, doneDate(context, data)).isEmpty()) {
             replaceAlarm(context, scheduled);
         } else {
             scheduleNext(context, now);
@@ -128,11 +166,12 @@ public final class Reminder extends BroadcastReceiver {
         Instant scheduled = scheduledAt(context);
         if (scheduled == null || scheduled.isAfter(now)) return;
         CalendarData data = CalendarData.get(context);
-        List<Kind> due = ReminderRules.due(data, rules(context), scheduled, now);
+        List<Kind> due = ReminderRules.due(data, rules(context), scheduled, now, doneDate(context, data));
         scheduleNext(context, now);
         if (due.isEmpty()) return;
         LocalDate pickup = scheduled.atZone(ROME).toLocalDate().plusDays(1);
         boolean afterMidnight = now.atZone(ROME).toLocalDate().equals(pickup);
+        if (afterMidnight && !data.isMapello()) return;
 
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Promemoria raccolta", NotificationManager.IMPORTANCE_DEFAULT));
@@ -140,7 +179,7 @@ public final class Reminder extends BroadcastReceiver {
         StringJoiner names = new StringJoiner(" e ");
         for (Kind material : due) names.add(material.label);
         String materials = names.toString();
-        String pickupLine = "Ritiro " + DAY.format(pickup);
+        String pickupLine = data.municipality() + " · Ritiro " + DAY.format(pickup);
         Bundle details = new Bundle();
         details.putString(PICKUP_DATE, pickup.toString());
         Notification notification = new Notification.Builder(context, CHANNEL)

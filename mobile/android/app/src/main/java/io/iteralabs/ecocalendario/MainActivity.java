@@ -10,6 +10,7 @@ import android.graphics.drawable.*;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
+import android.speech.RecognizerIntent;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.*;
@@ -29,15 +30,18 @@ public final class MainActivity extends Activity {
     private static final String[] TABS = {"Oggi", "Calendario", "Guida", "Altro"};
     private static final int[] NAV = {R.drawable.home, R.drawable.calendar, R.drawable.book, R.drawable.more};
     private static final String QUERY_ACTION = "io.iteralabs.ecocalendario.";
-    private static final String SUPPORT_EMAIL = "info@iteralabs.io";
-    private static final String CORRECTION_EMAIL = "support@iteralabs.io";
+    static final String SUPPORT_EMAIL = "eco@iteralabs.io";
     private static final String EXPOSURE = "Esposizione consigliata dalle 20:00 della sera prima alle 05:30 del ritiro.";
-    private static final int EXPORT_CALENDAR = 2;
+    private static final int EXPORT_CALENDAR = 2, SEARCH_VOICE = 3, SEARCH_CAMERA = 4;
+    static final int SEARCH_LABEL = 5;
+    private String labelDraft = "";
     private static final int MAX_WIDTH = 640;
     private CalendarData data;
     private LocalDate today, selected;
     private int tab;
     private CalendarQuery shortcut;
+    private int exportYear;
+    private String exportProfile;
     private LinearLayout root, body, second;
     private LocalTime requestedTime;
     private LocalTime requestedPrevious;
@@ -61,6 +65,8 @@ public final class MainActivity extends Activity {
         if (state != null) {
             tab = state.getInt("tab");
             selected = LocalDate.parse(state.getString("date"));
+            exportYear = state.getInt("exportYear");
+            exportProfile = state.getString("exportProfile");
             String pending = state.getString("requested");
             if (pending != null) requestedTime = LocalTime.parse(pending);
             String previous = state.getString("requestedPrevious");
@@ -134,6 +140,8 @@ public final class MainActivity extends Activity {
         super.onSaveInstanceState(out);
         out.putInt("tab", tab);
         out.putString("date", selected.toString());
+        out.putInt("exportYear", exportYear);
+        out.putString("exportProfile", exportProfile);
         if (shortcut != null) out.putString("shortcut", shortcut.id);
         if (requestedTime != null) out.putString("requested", requestedTime.toString());
         if (requestedPrevious != null) out.putString("requestedPrevious", requestedPrevious.toString());
@@ -217,7 +225,10 @@ public final class MainActivity extends Activity {
         ImageView mark=image(R.drawable.icon); mark.setBackground(bg(GREEN,12)); mark.setClipToOutline(true);
         h.addView(mark,dp(40),dp(40)); space(h,10);
         LinearLayout name=column(); name.addView(text("Eco Mapello",21,INK,true));
-        if (tab == 0) { gap(name,2); name.addView(text("App non ufficiale",12,MUTED,false)); }
+        if (tab == 0 || data.imported()) {
+            gap(name,2);
+            name.addView(text(data.imported() ? data.municipality() + " · File importato" : "App non ufficiale",12,MUTED,false));
+        }
         flex(h,name);
         root.addView(h);
     }
@@ -240,7 +251,10 @@ public final class MainActivity extends Activity {
     }
     /** A vertical column capped at a readable line length plus its padding; centre it in its parent. */
     static LinearLayout readableColumn(Context context) {
-        int max = Math.round(MAX_WIDTH * context.getResources().getDisplayMetrics().density);
+        return readableColumn(context, MAX_WIDTH);
+    }
+    private static LinearLayout readableColumn(Context context, int widthDp) {
+        int max = Math.round(widthDp * context.getResources().getDisplayMetrics().density);
         LinearLayout column = new LinearLayout(context) {
             @Override protected void onMeasure(int width, int height) {
                 int limit = max + getPaddingLeft() + getPaddingRight();
@@ -254,7 +268,7 @@ public final class MainActivity extends Activity {
     /** A scrolling column with a readable line length, filling the rest of {@code parent}. */
     private LinearLayout pane(LinearLayout parent) {
         ScrollView scroll=new ScrollView(this);
-        LinearLayout column=readableColumn(this);
+        LinearLayout column=readableColumn(this, tab == 1 ? 1140 : MAX_WIDTH);
         column.setPadding(dp(18),dp(5),dp(18),dp(26));
         column.setClipToPadding(false); // Focus rings may reach into the padding.
         scroll.addView(column, new FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
@@ -295,6 +309,7 @@ public final class MainActivity extends Activity {
         String focus = focusTarget != null ? focusTarget : focusKey(root.findFocus());
         focusTarget = null;
         notificationsAllowed = Reminder.notificationsAllowed(this);
+        selectedDetail=null;
         root.removeAllViews(); header();
         // Tablets and TVs get a side rail; the widest windows also get two panes that scroll on their own.
         boolean rail = getResources().getBoolean(R.bool.rail);
@@ -312,13 +327,15 @@ public final class MainActivity extends Activity {
             View line=new View(this); line.setBackgroundColor(BORDER); area.addView(line,dp(1),MATCH_PARENT);
         }
         body = pane(area);
-        second = getResources().getBoolean(R.bool.two_panes) ? pane(area) : null;
+        // Reserve the full scrollable width for all seven days of the month.
+        second = tab != 1 && getResources().getBoolean(R.bool.two_panes) ? pane(area) : null;
         switch (tab) {
             case 0 -> home();
             case 1 -> calendar();
             case 2 -> guide();
             case 3 -> settings();
         }
+        footer();
         if (!rail) {
             View line=new View(this); line.setBackgroundColor(BORDER); root.addView(line,MATCH_PARENT,dp(1));
             root.addView(navigation);
@@ -360,6 +377,60 @@ public final class MainActivity extends Activity {
             else space(line,5);
         }
     }
+    private View homeLink(int icon, String title, String subtitle, String description, Runnable open) {
+        LinearLayout box = column();
+        padding(box,8,14);
+        box.setGravity(Gravity.CENTER);
+        GradientDrawable surface = bg(WHITE,18);
+        surface.setStroke(dp(1),BORDER);
+        box.setBackground(surface);
+        box.addView(image(icon),dp(26),dp(26));
+        gap(box,7);
+        TextView name = text(title,16,GREEN,true);
+        name.setGravity(Gravity.CENTER);
+        box.addView(name);
+        gap(box,3);
+        TextView detail = text(subtitle,13,MUTED,false);
+        detail.setGravity(Gravity.CENTER);
+        box.addView(detail);
+        box.setContentDescription(description);
+        action(box,open);
+        return box;
+    }
+
+    boolean isTelevision() {
+        return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_TYPE_MASK)
+            == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
+    }
+
+    // The scanner deliberately never switches to a selfie camera.
+    @android.annotation.SuppressLint("UnsupportedChromeOsCameraSystemFeature")
+    private boolean hasRearCamera() {
+        return !isTelevision() && getPackageManager().hasSystemFeature(PackageManager.FEATURE_CAMERA);
+    }
+
+    private void homeLinks() {
+        boolean camera = hasRearCamera();
+        String search = camera ? "Foto o ricerca" : "Prodotto o etichetta";
+        View month = homeLink(R.drawable.calendar,"Calendario","Tutto il mese","Apri il calendario",
+            () -> { selected=today; tab=1; shortcut=null; render(); });
+        View guide = homeLink(camera ? R.drawable.camera : R.drawable.book,"Dove lo butto?",search,
+            "Dove lo butto? " + search, () -> { tab=2; shortcut=null; guideQuery=""; render(); });
+        gap(body,14);
+        if (largeLayout() || getResources().getConfiguration().screenWidthDp < 350) {
+            body.addView(month);
+            gap(body,10);
+            body.addView(guide);
+        } else {
+            LinearLayout links = row();
+            links.addView(month,new LinearLayout.LayoutParams(0,MATCH_PARENT,1));
+            LinearLayout.LayoutParams right = new LinearLayout.LayoutParams(0,MATCH_PARENT,1);
+            right.setMarginStart(dp(10));
+            links.addView(guide,right);
+            body.addView(links);
+        }
+    }
+
     private void home() {
         if (shortcut != null) {
             body.addView(queryCard(shortcut.resolve(data, today)));
@@ -383,18 +454,46 @@ public final class MainActivity extends Activity {
         hero.addView(shade,MATCH_PARENT,MATCH_PARENT);
         LinearLayout info=column(); padding(info,20,20);
         info.addView(small(DAY.format(today),LIME)); gap(info,20);
+        boolean done = has && Reminder.isDone(this, tomorrow);
+        if (has) {
+            TextView status = text(done ? "Già esposto" : "Esponi stasera", 21, LIME, true);
+            info.addView(status,WRAP_CONTENT,WRAP_CONTENT);
+            gap(info,5);
+        }
         String title=has?data.names(tomorrow):"Stasera riposo";
         if (!data.covers(tomorrow)) title="Date da verificare";
         TextView big=text(title,29,WHITE,true); big.setMaxWidth(dp(246));
         info.addView(big,WRAP_CONTENT,WRAP_CONTENT); gap(info,7);
-        TextView sub=text(has?"Esponi stasera. Ritiro\n"+DAY.format(tomorrow)+".":data.covers(tomorrow)?"Niente da esporre per domani.":"Consulta la fonte ufficiale.",15,WHITE,false);
+        TextView sub=text(has?"Ritiro "+DAY.format(tomorrow)+".":data.covers(tomorrow)?"Niente da esporre per domani.":"Consulta la fonte ufficiale.",15,WHITE,false);
         sub.setMaxWidth(dp(210)); info.addView(sub,WRAP_CONTENT,WRAP_CONTENT);
         if (data.isCorrected(tomorrow)) {
             gap(info,8);
             info.addView(small("Correzione personale",LIME));
         }
         info.setMinimumHeight(dp(218)); hero.addView(info,MATCH_PARENT,WRAP_CONTENT); body.addView(hero);
-        LinearLayout first = body;
+        homeLinks();
+        if (has) {
+            gap(body,10);
+            body.addView(button(done ? "Annulla «Già esposto»" : "Già esposto", () -> {
+                Reminder.setDone(this, tomorrow, !done);
+                render();
+            }));
+            if (done) {
+                gap(body,6);
+                body.addView(note("Promemoria sospesi solo per il ritiro di " + DAY.format(tomorrow) + "."));
+            }
+        }
+        gap(body,14);
+        boolean hasReminders = !Reminder.rules(this).isEmpty();
+        TextView reminder = button(hasReminders ? "Gestisci promemoria" : "Crea un promemoria", () -> {
+            if (hasReminders) { tab = 3; render(); }
+            else chooseReminder();
+        });
+        reminder.setTextColor(WHITE);
+        reminder.setBackground(bg(GREEN,16));
+        body.addView(reminder);
+        gap(body,8);
+        body.addView(note("Scegli un orario per tutti i ritiri o solo per alcuni materiali. L’avviso arriva sul dispositivo anche senza Internet."));
         secondPane();
         heading("Prossime esposizioni");
         LinearLayout group=card(); padding(group,9,7);
@@ -402,7 +501,7 @@ public final class MainActivity extends Activity {
         for(int i=0;i<4;i++) {
             next=data.after(next);
             if(next==null) {
-                TextView end=note("Non ci sono altri ritiri pubblicati. Consulta Silea per gli aggiornamenti."); padding(end,8,8);
+                TextView end=note("Nessun altro ritiro in calendario. Controlla gli avvisi del tuo Comune."); padding(end,8,8);
                 group.addView(end); break;
             }
             if(i!=0) {
@@ -424,34 +523,10 @@ public final class MainActivity extends Activity {
             TextView arrow=text("›",24,MUTED,false); line.addView(arrow);
             line.setContentDescription(capital(DAY.format(evening)) + " sera, " + data.names(next)
                 + (data.isCorrected(next) ? ", Correzione personale" : ""));
-            action(line,()->{selected=evening;tab=1;render();});group.addView(line);
+            action(line,()->selectEvening(evening));group.addView(line);
         }
         body.addView(group); gap(body,14);
-        boolean hasReminders = !Reminder.rules(this).isEmpty();
-        body.addView(button(hasReminders ? "Gestisci promemoria" : "Attiva un promemoria", () -> { tab=3; render(); }));
-        gap(body,16); body.addView(note("Le date indicano la sera in cui esporre. Il ritiro è il giorno dopo."));
-        body = first;
-        heading("Raccolta ed esposizione");
-        LinearLayout queries = card();
-        for (CalendarQuery query : CalendarQuery.values()) {
-            if (query != CalendarQuery.PICKUP_TODAY) gap(queries, 6);
-            queries.addView(button(query.title, () -> {
-                shortcut = query;
-                focusTarget = query.resolve(data, today).answer();
-                render();
-            }));
-        }
-        body.addView(queries);
-        gap(body,14);
-        LinearLayout voice = card();
-        voice.addView(text("Assistenti vocali",16,INK,true));
-        gap(voice,6);
-        voice.addView(note("Aggiungi l’esposizione al tuo calendario Google principale e attiva i risultati personali su Google Nest. Poi chiedi «Hey Google, quali sono i miei impegni di oggi?»."));
-        gap(voice,6);
-        voice.addView(note("Le modifiche nell’app non aggiornano gli eventi già creati. La skill Alexa per Eco Mapello è in preparazione."));
-        voice.setFocusable(true);
-        voice.setForeground(withFocusRing(this, null));
-        body.addView(voice);
+        body.addView(note("Le date indicano la sera in cui esporre. Il ritiro è il giorno dopo."));
     }
     private LinearLayout queryCard(CalendarQuery.Result result) {
         LinearLayout card = card();
@@ -475,19 +550,125 @@ public final class MainActivity extends Activity {
         }
         return card;
     }
+    private String exposureNote() {
+        return data.isMapello() ? EXPOSURE : "Verifica con il Comune gli orari di esposizione.";
+    }
+
+    private void calendarChanged() {
+        data = CalendarData.get(this);
+        Reminder.profileChanged(this);
+        WasteWidget.refresh(this);
+        PhoneCorrectionSync.publish(this);
+        selected = today;
+        shortcut = null;
+        tab = 0;
+        render();
+    }
+
+    private ImageView materialIcon(Kind kind, int color) {
+        ImageView icon = image(switch (kind) {
+            case CARTA -> R.drawable.material_paper;
+            case ORGANICO -> R.drawable.leaf;
+            case PLASTICA -> R.drawable.material_bottle;
+            case VETRO -> R.drawable.material_glass;
+            case RSU -> R.drawable.trash;
+        });
+        icon.setColorFilter(color);
+        return icon;
+    }
+
+    /** Size against the measured day column, accounting for the rail, insets and system font scale. */
+    private View materials(List<Kind> kinds, boolean active) {
+        LinearLayout full = column(), compact = column();
+        full.setGravity(Gravity.CENTER_HORIZONTAL);
+        compact.setGravity(Gravity.CENTER_HORIZONTAL);
+        int longestWord = 0;
+        LinearLayout icons = null;
+        for (int i = 0; i < kinds.size(); i++) {
+            Kind kind = kinds.get(i);
+            int color = active ? WHITE : kind.color;
+            LinearLayout label = row();
+            label.setGravity(Gravity.CENTER);
+            padding(label,0,2);
+            label.addView(materialIcon(kind,color),dp(16),dp(16));
+            label.addView(new Space(this),dp(3),dp(3));
+            TextView name = text(kind.label,13,color,true);
+            name.setGravity(Gravity.CENTER);
+            for (String word : kind.label.split(" ")) {
+                longestWord = Math.max(longestWord, (int)Math.ceil(name.getPaint().measureText(word)));
+            }
+            label.addView(name, WRAP_CONTENT, WRAP_CONTENT);
+            full.addView(label,WRAP_CONTENT,WRAP_CONTENT);
+            if (i % 2 == 0) {
+                icons = row();
+                compact.addView(icons,WRAP_CONTENT,WRAP_CONTENT);
+            }
+            icons.addView(materialIcon(kind,color),dp(15),dp(15));
+        }
+        // Let names wrap at spaces. Stack the icon above the text before resorting to icons alone.
+        final int minTextWidth = longestWord + dp(2);
+        final int inlineWidth = minTextWidth + dp(16) + dp(3);
+        return new FrameLayout(this) {
+            {
+                addView(full, new LayoutParams(MATCH_PARENT,WRAP_CONTENT));
+                addView(compact, new LayoutParams(MATCH_PARENT,WRAP_CONTENT));
+                setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            }
+            @Override protected void onMeasure(int width, int height) {
+                int available = MeasureSpec.getSize(width);
+                boolean labels = available >= minTextWidth;
+                int orientation = available >= inlineWidth ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL;
+                for (int i=0; i<full.getChildCount(); i++) {
+                    ((LinearLayout)full.getChildAt(i)).setOrientation(orientation);
+                }
+                full.setVisibility(labels ? VISIBLE : GONE);
+                compact.setVisibility(labels ? GONE : VISIBLE);
+                super.onMeasure(width, height);
+            }
+        };
+    }
+
+    private String eveningDescription(LocalDate date) {
+        LocalDate pickup = date.plusDays(1);
+        return capital(DAY.format(date)) + " sera, " + data.names(pickup)
+            + (data.isCorrected(pickup) ? ", Correzione personale" : "");
+    }
+
+    private LinearLayout selectedDetail;
+    private void selectEvening(LocalDate date) {
+        selected=date;
+        focusTarget=eveningDescription(date);
+        tab=1;
+        shortcut=null;
+        render();
+        LinearLayout detail=selectedDetail;
+        if (root.isInTouchMode()) {
+            detail.post(() -> detail.requestRectangleOnScreen(new Rect(0,0,detail.getWidth(),detail.getHeight())));
+        }
+    }
+
     private void calendar() {
         LinearLayout grid=card(); YearMonth month=YearMonth.from(selected);
+        boolean wide = getResources().getBoolean(R.bool.rail);
+        padding(grid,wide ? 12 : 4,12);
         LinearLayout header=row();
         TextView previous=button("‹",()->{selected=selected.minusMonths(1);render();});
         previous.setContentDescription("Mese precedente"); previous.setTextSize(25);
-        header.addView(previous,dp(46),dp(48));
-        TextView title=text(capital(MONTH.format(selected)),19,INK,true); title.setGravity(Gravity.CENTER);
+        header.addView(previous,dp(48),WRAP_CONTENT);
+        TextView title=text(capital(MONTH.format(selected)),wide ? 24 : 19,INK,true); title.setGravity(Gravity.CENTER);
         flex(header,title);
         TextView following=button("›",()->{selected=selected.plusMonths(1);render();});
         following.setContentDescription("Mese successivo"); following.setTextSize(25);
-        header.addView(following,dp(46),dp(48)); grid.addView(header); gap(grid,16);
+        header.addView(following,dp(48),WRAP_CONTENT);
+        grid.addView(header);
+        TextView hint=note("Cosa esporre la sera · Seleziona un giorno per i dettagli");
+        hint.setGravity(Gravity.CENTER);
+        padding(hint,8,10);
+        grid.addView(hint);
         LinearLayout weekdays=row();
-        for (String label:new String[]{"L","M","M","G","V","S","D"}) {
+        String[] labels = wide && !largeLayout() ? new String[]{"Lun","Mar","Mer","Gio","Ven","Sab","Dom"}
+            : new String[]{"L","M","M","G","V","S","D"};
+        for (String label: labels) {
             TextView t=small(label,MUTED); t.setGravity(Gravity.CENTER); flex(weekdays,t);
         }
         grid.addView(weekdays); gap(grid,6);
@@ -498,26 +679,35 @@ public final class MainActivity extends Activity {
                 int n=week+col-start+1;
                 if(n<1||n>month.lengthOfMonth()) { flex(cells,new Space(this)); continue; }
                 LocalDate date=month.atDay(n); boolean active=selected.equals(date);
-                LinearLayout cell=column(); cell.setGravity(Gravity.CENTER); cell.setMinimumHeight(dp(48));
-                if(active) cell.setBackground(bg(GREEN,14));
-                else if(date.equals(today)) cell.setBackground(bg(MIST,14));
-                cell.addView(text(""+n,16,active?WHITE:INK,active||date.equals(today)),WRAP_CONTENT,WRAP_CONTENT);
-                gap(cell,5); LinearLayout dots=row(); dots.setGravity(Gravity.CENTER);
-                for (Kind kind:data.on(date.plusDays(1))) {
-                    View dot=new View(this); dot.setBackground(bg(active?LIME:kind.color,4));
-                    space(dots,1); dots.addView(dot,dp(7),dp(7)); space(dots,1);
-                }
-                cell.addView(dots,MATCH_PARENT,dp(7));
                 LocalDate pickup = date.plusDays(1);
-                cell.setContentDescription(capital(DAY.format(date))+" sera, "+data.names(pickup)
-                    + (data.isCorrected(pickup) ? ", Correzione personale" : ""));
-                cell.setSelected(active); action(cell,()->{selected=date;render();}); flex(cells,cell);
+                LinearLayout cell=column();
+                cell.setGravity(Gravity.CENTER);
+                cell.setMinimumHeight(dp(wide ? 72 : 54));
+                padding(cell,0,4);
+                boolean isToday = date.equals(today);
+                List<Kind> kinds = data.on(pickup);
+                if (active) cell.setBackground(bg(GREEN,12));
+                else if (isToday) cell.setBackground(bg(MIST,12));
+                cell.addView(text(""+n,wide ? 19 : 16,active?WHITE:INK,active||isToday||!kinds.isEmpty()),WRAP_CONTENT,WRAP_CONTENT);
+                if (!kinds.isEmpty()) {
+                    gap(cell,3);
+                    cell.addView(materials(kinds,active));
+                }
+                cell.setContentDescription(eveningDescription(date));
+                cell.setSelected(active);
+                action(cell,()->selectEvening(date));
+                flex(cells,cell);
             }
             grid.addView(cells);
+            if (week+7 < start+month.lengthOfMonth()) {
+                View line=new View(this);
+                line.setBackgroundColor(BORDER);
+                grid.addView(line,MATCH_PARENT,dp(1));
+            }
         }
         body.addView(grid); gap(body,12);
-        secondPane();
         LinearLayout detail=card();
+        selectedDetail=detail;
         detail.addView(small(DAY.format(selected)+" sera",GREEN)); gap(detail,9);
         LocalDate pickup=selected.plusDays(1);
         if (data.isCorrected(pickup)) {
@@ -527,7 +717,7 @@ public final class MainActivity extends Activity {
         if(data.on(pickup).isEmpty()) detail.addView(text(data.covers(pickup)?"Niente da esporre":"Calendario non disponibile",18,INK,true));
         else {
             LinearLayout badges=badges(); chips(badges,pickup); detail.addView(badges); gap(detail,8);
-            detail.addView(note("Ritiro "+DAY.format(pickup)+". " + EXPOSURE));
+            detail.addView(note("Ritiro "+DAY.format(pickup)+". " + exposureNote()));
         }
         body.addView(detail); gap(body,12);
         if (data.covers(pickup)) {
@@ -540,11 +730,16 @@ public final class MainActivity extends Activity {
                 gap(body,8);
             }
         }
-        body.addView(button("Torna a oggi",()->{selected=today;render();}));
-        gap(body,12); body.addView(note("I punti colorati indicano cosa esporre la sera. Tocca un giorno per leggere il dettaglio."));
-        gap(body,12); source(selected.getYear());
-        gap(body,12); body.addView(button("Salva le date 2027 per il calendario", this::exportCalendar));
-        gap(body,8); body.addView(note("Salva il file, poi aprilo per aggiungere le date al calendario del dispositivo."));
+        if (!selected.equals(today)) body.addView(button("Torna a oggi", () -> selectEvening(today)));
+        int year = CalendarExport.yearOfPickup(selected);
+        gap(body,12);
+        if (CalendarExport.hasPickups(data, year)) {
+            body.addView(button("Salva le esposizioni per i ritiri del " + year, () -> exportCalendar(year)));
+            gap(body,8);
+            body.addView(note("Apri il file per aggiungere al calendario le sere prima dei ritiri del " + year + "."));
+        } else {
+            body.addView(note("Nessun ritiro disponibile per il " + year + ". Scegli un altro anno per esportare le date."));
+        }
     }
 
     private String pickupLabel(LocalDate pickup) {
@@ -622,18 +817,27 @@ public final class MainActivity extends Activity {
 
     private void reportCorrection(LocalDate pickup) {
         String subject = "Eco Mapello · segnalazione ritiro " + pickup;
-        String details = "Data ritiro: " + pickup + "\nCalendario originale: " + materialNames(data.originalOn(pickup))
+        String details = "Comune: " + data.municipality() + "\nData ritiro: " + pickup + "\nCalendario originale: " + materialNames(data.originalOn(pickup))
             + "\nCorrezione personale: " + materialNames(data.on(pickup)) + "\n\nMotivo della segnalazione: ";
-        Uri draft = Uri.parse("mailto:" + CORRECTION_EMAIL + "?subject=" + Uri.encode(subject) + "&body=" + Uri.encode(details));
+        composeSupportEmail(subject,details);
+    }
+
+    void composeSupportEmail(String subject,String details) {
+        Uri draft = Uri.parse("mailto:" + SUPPORT_EMAIL + "?subject=" + Uri.encode(subject) + "&body=" + Uri.encode(details));
         try { startActivity(new Intent(Intent.ACTION_SENDTO,draft)); }
-        catch (ActivityNotFoundException e) {
-            Toast.makeText(this,"Nessuna app email trovata. Scrivi a " + CORRECTION_EMAIL + ".",Toast.LENGTH_LONG).show();
+        catch (ActivityNotFoundException | SecurityException e) {
+            new AlertDialog.Builder(this).setTitle("App email non disponibile")
+                .setMessage("Puoi inviare la segnalazione a " + SUPPORT_EMAIL + ".")
+                .setPositiveButton("Chiudi",null).show();
         }
     }
 
-    private void exportCalendar() {
+    private void exportCalendar(int year) {
+        // Keep the requested year even if the date changes while the system picker is open.
+        exportYear = year;
+        exportProfile = data.profileKey();
         Intent pickFile = new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("text/calendar").putExtra(Intent.EXTRA_TITLE, "Eco-Mapello-2027.ics");
+            .setType("text/calendar").putExtra(Intent.EXTRA_TITLE, CalendarExport.fileName(data, year));
         try { startActivityForResult(pickFile, EXPORT_CALENDAR); }
         catch (ActivityNotFoundException e) {
             Toast.makeText(this, "Nessuna app trovata per salvare il file.", Toast.LENGTH_LONG).show();
@@ -642,24 +846,90 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent result) {
         super.onActivityResult(requestCode, resultCode, result);
+        if (Calendars.handleResult(this, requestCode, resultCode, result, this::calendarChanged)) return;
+        if (requestCode == SEARCH_LABEL) {
+            String code = resultCode == RESULT_OK && result != null
+                    ? result.getStringExtra(ObjectCameraActivity.QUERY) : null;
+            String feedback = resultCode == RESULT_CANCELED ? null : "Testo non leggibile. Avvicinati ai codici o scrivili qui.";
+            if (resultCode == ObjectCameraActivity.UNAVAILABLE) feedback = "Fotocamera non disponibile. Scrivi il codice.";
+            String draft = labelDraft;
+            labelDraft = "";
+            if (code != null) {
+                draft += (draft.isEmpty() ? "" : "\n") + code;
+                feedback = "Verifica ogni codice e le avvertenze sull’etichetta. La fotocamera legge un solo codice alla volta.";
+            }
+            reviewLabel(draft,feedback);
+            return;
+        }
+        if (requestCode == SEARCH_CAMERA) {
+            if (resultCode == ObjectCameraActivity.UNAVAILABLE) {
+                cameraMessage("Fotocamera non disponibile. Puoi cercare per nome.");
+            } else if (resultCode == RESULT_OK && result != null) {
+                confirmObject(result.getStringExtra(ObjectCameraActivity.QUERY));
+            }
+            return;
+        }
+        if (requestCode == SEARCH_VOICE) {
+            if (resultCode != RESULT_OK || result == null) return;
+            var phrases = result.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            String spoken = GuideSearch.spokenQuery(phrases == null || phrases.isEmpty() ? null : phrases.get(0));
+            if (spoken.isEmpty()) {
+                Toast.makeText(this, "Non ho capito. Prova a dire il nome dell’oggetto.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            guideQuery = spoken;
+            tab = 2;
+            render();
+            return;
+        }
         if (requestCode != EXPORT_CALENDAR || resultCode != RESULT_OK || result == null || result.getData() == null) return;
+        if (!data.profileKey().equals(exportProfile) || !CalendarExport.hasPickups(data,exportYear)) {
+            Toast.makeText(this, "Calendario cambiato. Seleziona di nuovo le date da salvare.", Toast.LENGTH_LONG).show();
+            return;
+        }
         try (var stream = getContentResolver().openOutputStream(result.getData(), "wt")) {
             if (stream == null) throw new IOException("File non disponibile");
             try (var writer = new OutputStreamWriter(stream, StandardCharsets.UTF_8)) {
-                CalendarExport.write(writer, data, 2027, Instant.now());
+                CalendarExport.write(writer, data, exportYear, Instant.now());
             }
             Toast.makeText(this, "Date salvate. Apri il file per aggiungerle al calendario.", Toast.LENGTH_LONG).show();
         } catch (IOException | SecurityException e) {
             Toast.makeText(this, "Date non salvate. Riprova scegliendo un’altra cartella.", Toast.LENGTH_LONG).show();
         }
     }
-    private void source(int year) {
-        if(year==2026 || year==2027) {
-            String url="https://www.sileaspa.it/wp-content/uploads/"+(year-1)+"/12/Mapello-ecocalendario"+(year%100)+"_web.pdf";
-            body.addView(button("PDF ufficiale Silea "+year+" · link esterno  ↗",()->open(url)));
+    private void footer() {
+        secondPane();
+        gap(body,22);
+        View divider = new View(this);
+        divider.setBackgroundColor(BORDER);
+        body.addView(divider, MATCH_PARENT, dp(1));
+        gap(body,14);
+        LinearLayout footer=readableColumn(this);
+        footer.addView(text("App non ufficiale",13,INK,true));
+        gap(footer,4);
+        footer.addView(text("Progetto di Itera Labs, senza affiliazione con il Comune di Mapello o Silea. "
+            + "I dati hanno solo scopo informativo. Per festività, scioperi e variazioni straordinarie fa fede il calendario ufficiale. "
+            + "Itera Labs non si assume responsabilità per mancate raccolte o eventuali sanzioni.",13,MUTED,false));
+        if (data.imported()) {
+            gap(footer,6);
+            footer.addView(text("Date importate per " + data.municipality() + ". Verifica le variazioni con il tuo Comune.",13,MUTED,false));
         } else {
-            body.addView(button("Calendari Silea · link esterno  ↗",()->open("https://www.sileaspa.it/raccolte-differenziate/calendario-raccolta-rifiuti/")));
+            int year = CalendarExport.yearOfPickup(tab == 1 ? selected : today);
+            String url = switch (year) {
+                case 2025 -> "https://www.comune.mapello.bg.it/export/sites/default/.galleries/documenti/Notiziari/EcoCalendario-2025.pdf";
+                case 2026, 2027 -> "https://www.sileaspa.it/wp-content/uploads/"+(year-1)+"/12/Mapello-ecocalendario"+(year%100)+"_web.pdf";
+                default -> "https://www.sileaspa.it/raccolte-differenziate/calendario-raccolta-rifiuti/";
+            };
+            String source = year == 2025 ? "Comune di Mapello" : "Silea";
+            String title = url.endsWith(".pdf") ? "PDF ufficiale "+source+" "+year+" ↗" : "Calendari Silea ↗";
+            TextView link = button(title, () -> open(url));
+            link.setTextSize(14);
+            link.setBackground(null);
+            footer.addView(link);
         }
+        LinearLayout.LayoutParams params=new LinearLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT);
+        params.gravity=Gravity.CENTER_HORIZONTAL;
+        body.addView(footer,params);
     }
     private void open(String url) {
         openExternal(this, url);
@@ -668,32 +938,109 @@ public final class MainActivity extends Activity {
         try { context.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url))); }
         catch(ActivityNotFoundException e) {Toast.makeText(context,"Nessuna app disponibile per aprire il link.",Toast.LENGTH_LONG).show();}
     }
+    private void dictate() {
+        Intent voice = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "it-IT")
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, "Quale oggetto devi buttare?");
+        try { startActivityForResult(voice, SEARCH_VOICE); }
+        catch (ActivityNotFoundException | SecurityException ex) {
+            Toast.makeText(this, "Dettatura non disponibile. Scrivi il nome dell’oggetto.", Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void cameraMessage(String message) {
+        Toast.makeText(this,message,Toast.LENGTH_LONG).show();
+    }
+
+    private void reviewLabel(String draft,String feedback) {
+        LabelReview.edit(this,draft,feedback,hasRearCamera() ? text -> {
+            labelDraft = text;
+            startScanner(SEARCH_LABEL);
+        } : null);
+    }
+
+    private void scanObject() { startScanner(SEARCH_CAMERA); }
+    private void startScanner(int request) {
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.CAMERA},request);
+            return;
+        }
+        startActivityForResult(new Intent(this,ObjectCameraActivity.class)
+                .putExtra(ObjectCameraActivity.LABEL,request==SEARCH_LABEL),request);
+    }
+
+    void confirmObject(String query) {
+        if (guideItems == null) guideItems = GuideSearch.load(this);
+        List<GuideSearch.Item> items = query == null ? Collections.emptyList() : GuideSearch.matches(guideItems,query);
+        if (items.isEmpty()) {
+            new AlertDialog.Builder(this).setTitle("Oggetto non riconosciuto")
+                .setMessage("Prova con un solo oggetto ben illuminato o cercalo per nome.")
+                .setPositiveButton("Riprova",(d,i) -> scanObject())
+                .setNegativeButton("Cerca per nome",null).show();
+            return;
+        }
+        String[] titles = new String[items.size()];
+        for (int i=0; i<items.size(); i++) titles[i]=items.get(i).title();
+        new AlertDialog.Builder(this).setTitle("Verifica il suggerimento dell’IA. Quale oggetto hai?")
+            .setItems(titles,(d,i) -> openGuideItem(items.get(i)))
+            .setNegativeButton("Nessuno di questi",null).show();
+    }
+
+    void openGuideItem(GuideSearch.Item item) {
+        guideQuery = item.title();
+        tab = 2;
+        render();
+    }
+
     private void guide() {
-        body.addView(text("Dove lo butto?",27,INK,true)); gap(body,6); body.addView(note("Tocca un materiale per vedere cosa puoi conferire.")); gap(body,16);
+        if (!data.isMapello()) {
+            body.addView(note("La guida riguarda Mapello. Per " + data.municipality() + " verifica le indicazioni locali."));
+            gap(body,8);
+        }
+        body.addView(text("Dove lo butto?",27,INK,true)); gap(body,6); body.addView(note("Cerca in italiano o in inglese. Per esempio, «Dove butto il vasetto di yogurt?»")); gap(body,16);
         if (guideItems == null) guideItems = GuideSearch.load(this);
         EditText search = new EditText(this);
         search.setSingleLine(true);
-        search.setHint("Cerca un oggetto, per esempio vasetto");
+        search.setMinHeight(dp(48));
+        search.setHint("Cerca un oggetto");
         search.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
         search.setText(guideQuery);
         body.addView(search,MATCH_PARENT,WRAP_CONTENT);
+        gap(body,8);
+        body.addView(button("Cerca con la voce", this::dictate));
+        gap(body,5);
+        body.addView(note("La dettatura usa il servizio del dispositivo, che potrebbe elaborare la voce online."));
+        if (hasRearCamera()) {
+            gap(body,10);
+            body.addView(button("Riconosci con la fotocamera",this::scanObject));
+            gap(body,5);
+            body.addView(note("L’IA analizza un’immagine sul dispositivo, senza salvarla o inviarla. Può sbagliare. Verifica materiale e condizioni."));
+        }
+        gap(body,10);
+        body.addView(button(hasRearCamera() ? "Leggi l’etichetta" : "Cerca per etichetta",() -> reviewLabel("",null)));
+        gap(body,5);
+        body.addView(note(hasRearCamera() ? "Fotografa un codice alla volta o scrivi i codici. Controlla il testo per sapere dove buttare ogni parte a Mapello, anche offline."
+                : "Scrivi i codici o i materiali e controlla i suggerimenti per ogni componente."));
         LinearLayout results = column();
         results.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         body.addView(results);
-        updateGuideResults(results);
+        updateGuideResults(results,search);
         secondPane();
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence value, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence value, int start, int before, int count) {
                 guideQuery = value.toString();
-                updateGuideResults(results);
+                updateGuideResults(results,search);
             }
             @Override public void afterTextChanged(Editable value) {}
         });
         gap(body,12);
         for(Kind kind:Kind.values()) {
             LinearLayout panel=card(); LinearLayout line=row();
-            View mark=new View(this); mark.setBackground(bg(kind.color,8)); line.addView(mark,dp(15),dp(15));
+            line.addView(materialIcon(kind,kind.color),dp(22),dp(22));
             space(line,12); flex(line,text(kind.title,17,INK,true));
             TextView indicator=text("+",23,GREEN,false); line.addView(indicator); panel.addView(line);
             LinearLayout content=column(); gap(content,12); content.addView(note(kind.yes)); gap(content,12);
@@ -709,16 +1056,34 @@ public final class MainActivity extends Activity {
             });
             body.addView(panel); gap(body,9);
         }
+        if (!data.isMapello()) return;
         heading("Centro di raccolta");
         body.addView(note("Via Giulio Natta, Mapello. Per le famiglie serve la tessera sanitaria. Consulta il calendario Silea per gli orari e le eccezioni festive."));
-        gap(body,14); source(2027);
     }
 
-    private void updateGuideResults(LinearLayout results) {
+    private void updateGuideResults(LinearLayout results, EditText search) {
         results.removeAllViews();
         if (guideQuery.trim().isEmpty()) return;
-        List<GuideSearch.Item> matches = GuideSearch.matches(guideItems, guideQuery);
-        if (matches.isEmpty()) results.addView(note("Nessun oggetto trovato. Prova con un altro nome."));
+        GuideSearch.Result found = GuideSearch.search(guideItems, guideQuery);
+        if (!found.suggestions().isEmpty()) {
+            gap(results,12);
+            results.addView(text("Intendevi questo?",16,INK,true));
+            for (GuideSearch.Item suggestion : found.suggestions()) {
+                gap(results,8);
+                results.addView(button(suggestion.title(), () -> {
+                    search.setText(suggestion.title());
+                    search.setSelection(search.length());
+                }));
+            }
+            return;
+        }
+        List<GuideSearch.Item> matches = found.matches();
+        gap(results,12);
+        if (matches.isEmpty()) {
+            results.addView(note("Nessuna corrispondenza. Prova con un altro nome o verifica le indicazioni del Comune."));
+            return;
+        }
+        if (matches.size() > 1) results.addView(note("Più oggetti possibili. Controlla il materiale e le condizioni."));
         for (GuideSearch.Item item : matches) {
             gap(results,8);
             LinearLayout result = card();
@@ -741,7 +1106,7 @@ public final class MainActivity extends Activity {
         body.addView(note("Scegli a che ora ricevere il promemoria il giorno prima del ritiro, in ora italiana. La notifica può arrivare con un po’ di ritardo."));
         gap(body,8);
         body.addView(note("Puoi avere più promemoria al giorno, per tutti i materiali o per uno solo. Se scegli un orario per un materiale, per quel materiale vale solo quello."));
-        gap(body,8); body.addView(note(EXPOSURE));
+        gap(body,8); body.addView(note(exposureNote()));
         for (ReminderRules.Rule rule : rules) {
             gap(body,12);
             LinearLayout reminder = card();
@@ -771,10 +1136,26 @@ public final class MainActivity extends Activity {
         if (widgets && manager != null) {
             gap(body,12);
             if(manager.isRequestPinAppWidgetSupported()) {
-                body.addView(button("Aggiungi widget alla Home",()->manager.requestPinAppWidget(new ComponentName(this,WasteWidget.class),null,null)));
+                body.addView(button("Aggiungi widget alla Home", () -> {
+                    Class<?>[] providers = {WasteWidget.class, CompactWidget.class, WeekWidget.class};
+                    new AlertDialog.Builder(this).setTitle("Scegli il widget")
+                        .setItems(new String[]{"Stasera · 4 × 2", "Compatto · 2 × 2", "Settimana · 4 × 3"},
+                            (dialog, index) -> {
+                                if (!manager.requestPinAppWidget(new ComponentName(this, providers[index]),null,null))
+                                    Toast.makeText(this,"Aggiungi il widget dal menu della Home.",Toast.LENGTH_LONG).show();
+                            }).setNegativeButton("Annulla", null).show();
+                }));
             } else body.addView(note("Tieni premuta la schermata Home, scegli Widget e cerca Eco Mapello."));
         }
         secondPane();
+        heading("Calendario attivo");
+        body.addView(note(data.municipality() + (data.imported() ? " · File importato" : " · Incluso nell’app")));
+        gap(body,10);
+        body.addView(button("Gestisci calendari", () -> Calendars.show(this, this::calendarChanged)));
+        gap(body,10);
+        body.addView(button("Scarica calendario di Mapello ↗", () -> open("https://eco.iteralabs.io/download/eco-mapello.csv")));
+        gap(body,6);
+        body.addView(note("Dopo il download scegli Gestisci calendari e importa il file CSV. Puoi sempre tornare al calendario incluso."));
         heading("Accessibilità");
         Switch readable = new Switch(this);
         readable.setText("Modalità leggibile");
@@ -795,8 +1176,8 @@ public final class MainActivity extends Activity {
             new Intent(this, PrivacyActivity.class).putExtra(PrivacyPolicy.SHOW_NOTICES, true))));
         heading("Eco Mapello · " + BuildConfig.VERSION_NAME);
         body.addView(note("Un’app di Itera Labs SRL.")); gap(body,8);
-        body.addView(note("Contiene i calendari dal 2025 al 2027. Fonte 2027: Silea. Per eventuali variazioni consulta sempre la fonte ufficiale. Le nuove date arrivano quando aggiorni l’app."));
-        gap(body,12); source(2027); gap(body,10);
+        body.addView(note("Contiene i calendari dal 2025 al 2027. Fonte 2027: Silea. Per eventuali variazioni consulta sempre la fonte ufficiale. Puoi importare nuovi calendari da un file CSV."));
+        gap(body,12);
         body.addView(button(SUPPORT_EMAIL + " · app email  ↗", () -> open("mailto:" + SUPPORT_EMAIL)));
     }
     private void chooseReminder() {
@@ -839,6 +1220,13 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
+        if (code == SEARCH_CAMERA || code == SEARCH_LABEL) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startScanner(code);
+            else if (code == SEARCH_LABEL) {
+                reviewLabel(labelDraft,"Accesso negato. Scrivi il codice.");
+                labelDraft = "";
+            } else cameraMessage("Accesso negato. Cerca per nome.");
+        }
         if(code==1) saveRequested();
     }
 }

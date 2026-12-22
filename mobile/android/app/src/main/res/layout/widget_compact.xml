@@ -1,0 +1,8 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tile" style="@style/WidgetPanel"
+    android:paddingHorizontal="10dp" android:paddingVertical="7dp">
+    <TextView android:id="@+id/heading" style="@style/WidgetHeading" android:text="Mapello · gio 7"/>
+    <TextView android:id="@+id/what" style="@style/WidgetNames"
+        android:maxLines="3" android:autoSizeMaxTextSize="19sp" android:text="Sacco PLT · Vetro"/>
+    <TextView android:id="@+id/when" style="@style/WidgetDetail" android:text="Da esporre stasera"/>
+</LinearLayout>

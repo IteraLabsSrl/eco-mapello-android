@@ -1,14 +1,6 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/tile" android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/widget_bg" android:gravity="center_vertical"
-    android:paddingHorizontal="18dp" android:paddingVertical="10dp" android:orientation="vertical">
-    <TextView android:id="@+id/heading" android:text="ECO MAPELLO  ·  STASERA"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textColor="#D3F888" android:letterSpacing="0.08" android:textStyle="bold" android:textSize="11sp"/>
-    <TextView android:id="@+id/what" android:text="Carta e umido"
-        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginVertical="3dp"
-        android:maxLines="2" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="21sp"/>
-    <TextView android:id="@+id/when" android:text="Ritiro domani"
-        android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textColor="#E1F7F1" android:textSize="13sp"/>
+    android:id="@+id/tile" style="@style/WidgetPanel">
+    <TextView android:id="@+id/heading" style="@style/WidgetHeading" android:text="Mapello · gio 7 gen"/>
+    <TextView android:id="@+id/what" style="@style/WidgetNames" android:text="Sacco PLT · Vetro"/>
+    <TextView android:id="@+id/when" style="@style/WidgetDetail" android:text="Stasera per ven 8 gen"/>
 </LinearLayout>

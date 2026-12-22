@@ -31,11 +31,12 @@ enum CalendarQuery {
     Result resolve(CalendarData data, LocalDate todayInMapello) {
         LocalDate day = todayInMapello.plusDays(dayOffset);
         LocalDate pickup = exposure ? day.plusDays(1) : day;
-        return new Result(this, day, pickup, data.covers(pickup), data.on(pickup), data.names(pickup));
+        return new Result(this, day, pickup, data.covers(pickup), data.on(pickup), data.names(pickup),
+            data.imported() ? data.municipality() : null);
     }
 
     record Result(CalendarQuery query, LocalDate day, LocalDate pickup, boolean available,
-                  List<CalendarData.Kind> kinds, String names) {
+                  List<CalendarData.Kind> kinds, String names, String importedTown) {
         String summary() {
             if (!available) return "Calendario non disponibile";
             if (query.exposure && kinds.isEmpty()) return "Niente da esporre";
@@ -43,7 +44,8 @@ enum CalendarQuery {
         }
 
         String answer() {
-            String prefix = query.title + ", " + CalendarData.DAY.format(day) + ". ";
+            String prefix = query.title + ", " + CalendarData.DAY.format(day)
+                + (importedTown == null ? ". " : " a " + importedTown + ". ");
             if (!available || !query.exposure || kinds.isEmpty()) return prefix + summary() + ".";
             return prefix + names + ". Ritiro " + CalendarData.DAY.format(pickup) + ".";
         }

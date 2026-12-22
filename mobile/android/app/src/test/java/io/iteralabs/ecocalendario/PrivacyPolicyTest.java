@@ -10,14 +10,14 @@ public final class PrivacyPolicyTest {
             <header><img src="/img/eco-192.png">Eco Mapello</header>
             <main><h1>Informativa sulla privacy</h1>
             <small>19 dicembre 2026</small><aside><strong>Testo introduttivo.</strong></aside>
-            <h2>Contatti e richieste</h2><p><a href="mailto:info@iteralabs.io">info@iteralabs.io</a></p>
+            <h2>Contatti e richieste</h2><p><a href="mailto:eco@iteralabs.io">eco@iteralabs.io</a></p>
             <p>Ultimo paragrafo.</p></main>
             <footer>Assistenza e fonti</footer>
             """;
         assertEquals("""
             <h1>Informativa sulla privacy</h1>
             <p><small>19 dicembre 2026</small></p><p><strong>Testo introduttivo.</strong></p>
-            <h2>Contatti e richieste</h2><p><a href="mailto:info@iteralabs.io">info@iteralabs.io</a></p>
+            <h2>Contatti e richieste</h2><p><a href="mailto:eco@iteralabs.io">eco@iteralabs.io</a></p>
             <p>Ultimo paragrafo.</p>""", PrivacyPolicy.articleFrom(page));
     }
 

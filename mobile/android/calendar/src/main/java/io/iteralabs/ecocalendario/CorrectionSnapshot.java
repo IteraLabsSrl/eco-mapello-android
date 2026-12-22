@@ -33,10 +33,15 @@ record CorrectionSnapshot(long revision, Map<LocalDate, List<CalendarData.Kind>>
     }
 
     static CorrectionSnapshot decode(byte[] payload, LocalDate first, LocalDate last) {
-        if (payload == null || payload.length == 0 || payload.length > MAX_BYTES) {
+        return decode(payload, first, last, MAX_BYTES);
+    }
+
+    static CorrectionSnapshot decode(byte[] payload, LocalDate first, LocalDate last, int maxBytes) {
+        if (payload == null || payload.length == 0 || payload.length > maxBytes) {
             throw new IllegalArgumentException("Dimensione delle correzioni non valida");
         }
-        String[] lines = new String(payload, StandardCharsets.UTF_8).split("\n", -1);
+        String[] lines = new String(payload, StandardCharsets.UTF_8).split("\n", 3662);
+        if (lines.length > 3661) throw new IllegalArgumentException("Troppe correzioni");
         long revision = Long.parseLong(lines[0]);
         if (revision <= 0) throw new IllegalArgumentException("Numero di revisione non valido");
         Map<LocalDate, List<CalendarData.Kind>> corrections = new TreeMap<>();

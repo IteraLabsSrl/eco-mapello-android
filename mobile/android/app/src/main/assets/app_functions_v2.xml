@@ -2,9 +2,8 @@
 <appfunctions>
     <appfunction>
         <id>ritiroOggi</id>
-        <function_id>ritiroOggi</function_id>
-        <enabled_by_default>true</enabled_by_default>
-        <description>Quali rifiuti vengono ritirati oggi a Mapello, secondo la data di Europe/Rome. Risponde a domande come «cosa ritirano oggi», «cosa passa oggi», «che raccolta c’è oggi». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <functionId>ritiroOggi</functionId>
+        <description>Quali rifiuti vengono ritirati oggi nel calendario attivo (Mapello o comune importato), secondo la data di Europe/Rome. Risponde a domande come «cosa ritirano oggi», «cosa passa oggi», «che raccolta c’è oggi». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
         <response>
             <id>response</id>
             <valueType>
@@ -16,9 +15,8 @@
     </appfunction>
     <appfunction>
         <id>ritiroDomani</id>
-        <function_id>ritiroDomani</function_id>
-        <enabled_by_default>true</enabled_by_default>
-        <description>Quali rifiuti vengono ritirati domani a Mapello, secondo la data di Europe/Rome. Risponde a domande come «cosa ritirano domani», «cosa passa domani», «che raccolta c’è domani». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <functionId>ritiroDomani</functionId>
+        <description>Quali rifiuti vengono ritirati domani nel calendario attivo (Mapello o comune importato), secondo la data di Europe/Rome. Risponde a domande come «cosa ritirano domani», «cosa passa domani», «che raccolta c’è domani». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
         <response>
             <id>response</id>
             <valueType>
@@ -30,9 +28,8 @@
     </appfunction>
     <appfunction>
         <id>esposizioneStasera</id>
-        <function_id>esposizioneStasera</function_id>
-        <enabled_by_default>true</enabled_by_default>
-        <description>Quali rifiuti esporre questa sera a Mapello per il ritiro di domani, nel fuso Europe/Rome. A Mapello i rifiuti si portano fuori la sera prima del ritiro, quindi usala per domande come «cosa devo buttare oggi», «cosa butto stasera», «cosa porto fuori stasera», «quale bidone esporre stasera». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <functionId>esposizioneStasera</functionId>
+        <description>Quali rifiuti esporre questa sera nel calendario attivo (Mapello o comune importato) per il ritiro di domani, nel fuso Europe/Rome. L’app indica la sera prima del ritiro, quindi usala per domande come «cosa devo buttare oggi», «cosa butto stasera», «cosa porto fuori stasera», «quale bidone esporre stasera». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
         <response>
             <id>response</id>
             <valueType>
@@ -44,9 +41,8 @@
     </appfunction>
     <appfunction>
         <id>esposizioneDomaniSera</id>
-        <function_id>esposizioneDomaniSera</function_id>
-        <enabled_by_default>true</enabled_by_default>
-        <description>Quali rifiuti esporre domani sera a Mapello per il ritiro del giorno successivo, nel fuso Europe/Rome. Usala per domande come «cosa devo buttare domani», «cosa butto domani sera», «cosa porto fuori domani sera». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <functionId>esposizioneDomaniSera</functionId>
+        <description>Quali rifiuti esporre domani sera nel calendario attivo (Mapello o comune importato) per il ritiro del giorno successivo, nel fuso Europe/Rome. Usala per domande come «cosa devo buttare domani», «cosa butto domani sera», «cosa porto fuori domani sera». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
         <response>
             <id>response</id>
             <valueType>

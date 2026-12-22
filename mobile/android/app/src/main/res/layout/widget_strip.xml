@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tile" style="@style/WidgetPanel" android:paddingVertical="6dp">
+    <TextView android:id="@+id/heading" style="@style/WidgetHeading" />
+    <TextView android:id="@+id/what" style="@style/WidgetNames" android:maxLines="1"/>
+</LinearLayout>

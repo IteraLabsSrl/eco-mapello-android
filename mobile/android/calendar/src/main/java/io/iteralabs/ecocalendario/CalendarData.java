@@ -35,29 +35,17 @@ final class CalendarData {
     private static final String CORRECTIONS = "calendar_corrections";
     static final String CORRECTION_REVISION = "_revision";
     private static final String CORRECTION_ORIGIN = "_origin";
+    private final CalendarFile file;
     private final NavigableMap<LocalDate, List<Kind>> basePickups;
     private final NavigableMap<LocalDate, List<Kind>> pickups;
     private final Map<LocalDate, List<Kind>> corrections;
 
     static synchronized CalendarData get(Context context) {
         if (cached == null) {
-            TreeMap<LocalDate,List<Kind>> entries = new TreeMap<>();
-            try (JsonReader input = new JsonReader(new InputStreamReader(context.getAssets().open("mapello.json"), StandardCharsets.UTF_8))) {
-                input.beginObject();
-                while (input.hasNext()) {
-                    LocalDate day = LocalDate.parse(input.nextName());
-                    input.beginArray();
-                    List<Kind> kinds = new ArrayList<>();
-                    while (input.hasNext()) kinds.add(Kind.valueOf(input.nextString()));
-                    input.endArray();
-                    entries.put(day, Collections.unmodifiableList(kinds));
-                }
-                input.endObject();
-            } catch (IOException e) {
-                throw new IllegalStateException("Calendario locale mancante", e);
-            }
+            CalendarFile file = new CalendarProfiles(context).active();
+            NavigableMap<LocalDate,List<Kind>> entries = file == null ? included(context) : file.pickups();
             Map<LocalDate, List<Kind>> corrections = new HashMap<>();
-            for (var entry : correctionPreferences(context).getAll().entrySet()) {
+            for (var entry : correctionsFor(context, file == null ? null : file.id()).getAll().entrySet()) {
                 if (entry.getKey().startsWith("_")) continue;
                 // A damaged or retired entry is skipped: one bad value must not stop every start.
                 try {
@@ -67,10 +55,31 @@ final class CalendarData {
                     corrections.put(LocalDate.parse(entry.getKey()), Collections.unmodifiableList(kinds));
                 } catch (RuntimeException ignored) { }
             }
-            cached = new CalendarData(entries, corrections);
+            cached = new CalendarData(entries, corrections, file);
         }
         return cached;
     }
+
+    private static NavigableMap<LocalDate,List<Kind>> included(Context context) {
+        TreeMap<LocalDate,List<Kind>> entries = new TreeMap<>();
+        try (JsonReader input = new JsonReader(new InputStreamReader(context.getAssets().open("mapello.json"), StandardCharsets.UTF_8))) {
+            input.beginObject();
+            while (input.hasNext()) {
+                LocalDate day = LocalDate.parse(input.nextName());
+                input.beginArray();
+                List<Kind> kinds = new ArrayList<>();
+                while (input.hasNext()) kinds.add(Kind.valueOf(input.nextString()));
+                input.endArray();
+                entries.put(day, Collections.unmodifiableList(kinds));
+            }
+            input.endObject();
+        } catch (IOException e) {
+            throw new IllegalStateException("Calendario locale mancante", e);
+        }
+        return entries;
+    }
+
+    static synchronized void profilesChanged() { cached = null; }
 
     static synchronized CalendarData saveCorrection(Context context, LocalDate pickup, List<Kind> materials) {
         CalendarData updated = get(context).withCorrection(pickup, materials);
@@ -88,11 +97,18 @@ final class CalendarData {
     }
 
     static SharedPreferences correctionPreferences(Context context) {
-        return context.getSharedPreferences(CORRECTIONS, Context.MODE_PRIVATE);
+        CalendarData data = get(context);
+        return correctionsFor(context, data.imported() ? data.calendarId() : null);
+    }
+
+    static SharedPreferences correctionsFor(Context context, String importedId) {
+        String key = importedId == null ? CORRECTIONS : CORRECTIONS + "_import_" + importedId;
+        return context.getSharedPreferences(key, Context.MODE_PRIVATE);
     }
 
     static synchronized CorrectionSnapshot localSnapshot(Context context) {
         CalendarData current = get(context);
+        if (current.imported()) return null;
         SharedPreferences preferences = correctionPreferences(context);
         long revision = preferences.getLong(CORRECTION_REVISION, 0);
         if (revision == 0) {
@@ -103,8 +119,15 @@ final class CalendarData {
         return new CorrectionSnapshot(revision, current.corrections);
     }
 
+    // Imported profiles never enter the original corrections-only protocol.
+    CalendarSnapshot profileSnapshot(long revision) {
+        return new CalendarSnapshot(file, new CorrectionSnapshot(revision,
+            imported() ? corrections : Collections.emptyMap()));
+    }
+
     static synchronized boolean acceptSnapshot(Context context, String origin, CorrectionSnapshot snapshot) {
         CalendarData current = get(context);
+        if (current.imported()) return false;
         SharedPreferences preferences = correctionPreferences(context);
         long previous = preferences.getLong(CORRECTION_REVISION, 0);
         String previousOrigin = preferences.getString(CORRECTION_ORIGIN, "");
@@ -116,7 +139,7 @@ final class CalendarData {
             replaceCorrections(preferences, current.corrections, previous, previousOrigin).apply();
             return false;
         }
-        cached = new CalendarData(current.basePickups, snapshot.corrections());
+        cached = new CalendarData(current.basePickups, snapshot.corrections(), null);
         return true;
     }
 
@@ -136,11 +159,19 @@ final class CalendarData {
     }
 
     CalendarData(NavigableMap<LocalDate, List<Kind>> pickups) {
-        this(pickups, Collections.emptyMap());
+        this(pickups, Collections.emptyMap(), null);
     }
 
-    private CalendarData(NavigableMap<LocalDate, List<Kind>> base, Map<LocalDate, List<Kind>> corrections) {
+    CalendarData(CalendarFile file, Map<LocalDate, List<Kind>> corrections) {
+        this(file.pickups(), corrections, file);
+    }
+
+    private CalendarData(NavigableMap<LocalDate, List<Kind>> base, Map<LocalDate, List<Kind>> corrections, CalendarFile file) {
+        this.file = file;
         this.basePickups = base;
+        // A shorter update can hide saved corrections, but never let them schedule out-of-range alarms.
+        corrections = new HashMap<>(corrections);
+        corrections.keySet().removeIf(day -> !covers(day));
         this.corrections = corrections;
         this.pickups = new TreeMap<>(base);
         for (var correction : corrections.entrySet()) {
@@ -154,11 +185,16 @@ final class CalendarData {
         Map<LocalDate, List<Kind>> corrected = new HashMap<>(corrections);
         if (materials == null) corrected.remove(day);
         else corrected.put(day, Collections.unmodifiableList(new ArrayList<>(new LinkedHashSet<>(materials))));
-        return new CalendarData(basePickups, corrected);
+        return new CalendarData(basePickups, corrected, file);
     }
 
-    LocalDate firstDay() { return basePickups.firstKey().withDayOfYear(1); }
-    LocalDate lastDay() { return basePickups.lastKey().withMonth(12).withDayOfMonth(31); }
+    String calendarId() { return file == null ? "mapello" : file.id(); }
+    String municipality() { return file == null ? "Mapello" : file.name(); }
+    boolean isMapello() { return calendarId().equals("mapello"); }
+    boolean imported() { return file != null; }
+    String profileKey() { return imported() ? "import-" + file.id() : "mapello"; }
+    LocalDate firstDay() { return file == null ? basePickups.firstKey().withDayOfYear(1) : file.first(); }
+    LocalDate lastDay() { return file == null ? basePickups.lastKey().withMonth(12).withDayOfMonth(31) : file.last(); }
     boolean covers(LocalDate day) { return !day.isBefore(firstDay()) && !day.isAfter(lastDay()); }
     List<Kind> on(LocalDate day) { return pickups.getOrDefault(day, Collections.emptyList()); }
     List<Kind> originalOn(LocalDate day) { return basePickups.getOrDefault(day, Collections.emptyList()); }

@@ -1,0 +1,54 @@
+<resources>
+    <string name="widget_tonight_label">Eco Mapello · Stasera</string>
+    <string name="widget_compact_label">Eco Mapello · Compatto</string>
+    <string name="widget_week_label">Eco Mapello · Settimana</string>
+    <string name="widget_compact_description">Cosa esporre stasera nel formato 2 × 2, anche senza rete.</string>
+    <string name="widget_week_description">Cosa esporre nelle prossime sette sere. Ingrandisci il widget per vedere più date.</string>
+    <color name="widget_surface">#E5F5E9</color>
+    <color name="widget_accent">#09604F</color>
+    <color name="widget_ink">#10332F</color>
+    <style name="WidgetPanel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:background">@drawable/widget_bg</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:paddingVertical">10dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+    <style name="WidgetLine">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/widget_ink</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:autoSizeMinTextSize">11sp</item>
+        <item name="android:autoSizeMaxTextSize">17sp</item>
+    </style>
+    <style name="WidgetHeading" parent="WidgetLine">
+        <item name="android:layout_height">19dp</item>
+        <item name="android:textColor">@color/widget_accent</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="android:autoSizeMaxTextSize">14sp</item>
+    </style>
+    <style name="WidgetNames" parent="WidgetLine">
+        <item name="android:layout_weight">3</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:autoSizeMaxTextSize">24sp</item>
+    </style>
+    <style name="WidgetDetail" parent="WidgetLine">
+        <item name="android:layout_weight">2</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:autoSizeMaxTextSize">15sp</item>
+    </style>
+    <style name="WidgetEvening" parent="WidgetLine">
+        <item name="android:layout_weight">1</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+</resources>

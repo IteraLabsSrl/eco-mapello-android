@@ -1,0 +1,17 @@
+[
+  {"codes":["PET 1","PET 01"],"terms":["polietilene tereftalato","polietilentereftalato","polyethylene terephthalate"],"it":"Plastica PET","en":"PET plastic","type":"PLASTICA","query":"bottiglia di plastica"},
+  {"codes":["HDPE 2","HDPE 02","PE-HD 2","PE-HD 02"],"terms":["polietilene ad alta densità","high density polyethylene"],"it":"Polietilene ad alta densità","en":"High-density polyethylene","type":"PLASTICA","query":"flacone"},
+  {"codes":["PVC 3","PVC 03"],"terms":["cloruro di polivinile","polivinilcloruro","polyvinyl chloride"],"it":"Plastica PVC","en":"PVC plastic","type":"PLASTICA","query":"blister"},
+  {"codes":["LDPE 4","LDPE 04","PE-LD 4","PE-LD 04"],"terms":["polietilene a bassa densità","low density polyethylene"],"it":"Polietilene a bassa densità","en":"Low-density polyethylene","type":"PLASTICA","query":"pellicola di plastica"},
+  {"codes":["PP 5","PP 05"],"terms":["polipropilene","polypropylene"],"it":"Polipropilene","en":"Polypropylene","type":"PLASTICA","query":"vasetto di yogurt"},
+  {"codes":["PS 6","PS 06"],"terms":["polistirene","polistirolo","polystyrene"],"it":"Polistirolo","en":"Polystyrene","type":"PLASTICA","query":"polistirolo"},
+  {"codes":["PAP 20"],"terms":["cartone ondulato","corrugated cardboard"],"it":"Cartone ondulato","en":"Corrugated cardboard","type":"CARTA","query":"scatola di cartone"},
+  {"codes":["PAP 21"],"terms":["cartoncino","cartone non ondulato","paperboard"],"it":"Cartoncino","en":"Paperboard","type":"CARTA","query":"cartoncino"},
+  {"codes":["PAP 22"],"terms":["carta","paper"],"it":"Carta","en":"Paper","type":"CARTA","query":"foglio di carta pulito"},
+  {"codes":["FE 40"],"terms":["acciaio","banda stagnata","latta","steel","tinplate"],"it":"Acciaio","en":"Steel","type":"PLASTICA","query":"scatoletta di metallo"},
+  {"codes":["ALU 41"],"terms":["alluminio","aluminium","aluminum"],"it":"Alluminio","en":"Aluminium","type":"PLASTICA","query":"lattina"},
+  {"codes":["GL 70","GL 71","GL 72"],"terms":["vetro","glass"],"it":"Vetro","en":"Glass","type":"VETRO","query":"vasetto di vetro"},
+  {"codes":["C/PAP 84","C/PAP 81"],"terms":["tetra pak","tetrapak","cartone per bevande","cartone del latte","cartone di latte","cartone del succo","cartone del vino","cartone di vino","cartone di succo","beverage carton","milk carton","juice carton","drink carton"],"it":"Cartone per bevande","en":"Beverage carton","type":"PLASTICA","query":"cartone per bevande"},
+  {"codes":[],"terms":["plastica","plastic","polietilene","polyethylene"],"it":"Plastica","en":"Plastic","type":"PLASTICA","query":"imballaggio di plastica"},
+  {"codes":[],"terms":["cartone","cardboard"],"it":"Cartone","en":"Cardboard","type":"CARTA","query":"scatola di cartone"}
+]

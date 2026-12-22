@@ -74,6 +74,22 @@ public final class OfflineFeaturesTest {
         assertEquals(List.of(PLASTICA, VETRO), ReminderRules.due(data, List.of(common), commonTime, commonTime));
     }
 
+    @Test public void exportTracksTheSelectedPickupYearAndSkipsMissingYears() throws Exception {
+        CalendarData data = example();
+        int year = CalendarExport.yearOfPickup(LocalDate.of(2026, 12, 30));
+        assertEquals(2026, year);
+        assertTrue(CalendarExport.hasPickups(data, year));
+        assertEquals("Eco-" + data.calendarId() + "-2026.ics", CalendarExport.fileName(data, year));
+        StringWriter out = new StringWriter();
+        CalendarExport.write(out, data, year, Instant.EPOCH);
+        assertTrue(out.toString().contains("UID:mapello-20260101@"));
+        assertFalse(out.toString().contains("UID:mapello-20270101@"));
+        assertEquals(2027, CalendarExport.yearOfPickup(LocalDate.of(2026, 12, 31)));
+        assertFalse(CalendarExport.hasPickups(data, 2025));
+        assertFalse(CalendarExport.hasPickups(data, 2028));
+        assertFalse(CalendarExport.hasPickups(data.withCorrection(LocalDate.of(2026, 1, 1), List.of()), year));
+    }
+
     @Test public void icsUsesPickupIdsAndAllDayExposureEvenAcrossTheYearBoundary() throws Exception {
         StringWriter out = new StringWriter();
         CalendarExport.write(out, example(), 2027, Instant.parse("2026-12-01T10:03:00Z"));

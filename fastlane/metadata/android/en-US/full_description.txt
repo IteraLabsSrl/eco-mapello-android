@@ -4,4 +4,6 @@ Browse the calendar through 31 December 2027, search the sorting guide and set l
 
 The calendar and guide work offline from the first launch. No account or ads. This edition does not require Google Play services and does not sync changes with watches. Reporting changes by email is optional.
 
+Type packaging components on separate lines. If your device has a rear camera, you can also identify an object or read one code at a time. Images are processed on the device and never saved. Check the draft and any warnings on the package before confirming. Optional voice search uses a system service that may require internet access.
+
 Check announcements from the municipality and Silea for service changes. Update the app to get the next year's calendar.

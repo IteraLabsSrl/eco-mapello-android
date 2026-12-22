@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tile" style="@style/WidgetPanel">
+    <TextView android:id="@+id/heading" style="@style/WidgetHeading" android:text="Mapello · Prossime sere"/>
+    <TextView android:id="@+id/evening0" style="@style/WidgetEvening" android:text="Stasera   Sacco PLT · Vetro"/>
+    <TextView android:id="@+id/evening1" style="@style/WidgetEvening" android:text="Ven 8   Residuo"/>
+    <TextView android:id="@+id/evening2" style="@style/WidgetEvening" android:text="Mar 12   Umido · Carta"/>
+    <TextView android:id="@+id/evening3" style="@style/WidgetEvening" android:visibility="gone"/>
+    <TextView android:id="@+id/evening4" style="@style/WidgetEvening" android:visibility="gone"/>
+    <TextView android:id="@+id/evening5" style="@style/WidgetEvening" android:visibility="gone"/>
+    <TextView android:id="@+id/evening6" style="@style/WidgetEvening" android:visibility="gone"/>
+    <TextView android:id="@+id/when" style="@style/WidgetLine" android:textColor="@color/widget_accent"
+        android:layout_height="19dp" android:autoSizeMaxTextSize="13sp" android:visibility="gone"/>
+</LinearLayout>

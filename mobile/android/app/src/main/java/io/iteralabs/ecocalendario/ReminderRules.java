@@ -17,10 +17,15 @@ final class ReminderRules {
     private ReminderRules() {}
 
     static Instant next(CalendarData data, List<Rule> rules, Instant now) {
+        return next(data, rules, now, null);
+    }
+
+    static Instant next(CalendarData data, List<Rule> rules, Instant now, LocalDate done) {
         Instant next = null;
         EnumSet<CalendarData.Kind> custom = customMaterials(rules);
         for (Rule rule : rules) {
             ZonedDateTime scheduled = data.nextReminderMatching(now, rule.time(), pickup -> {
+                if (pickup.equals(done)) return false;
                 List<CalendarData.Kind> materials = data.on(pickup);
                 if (rule.material() != null) return materials.contains(rule.material());
                 return materials.stream().anyMatch(material -> !custom.contains(material));
@@ -33,8 +38,13 @@ final class ReminderRules {
     }
 
     static List<CalendarData.Kind> due(CalendarData data, List<Rule> rules, Instant scheduled, Instant now) {
+        return due(data, rules, scheduled, now, null);
+    }
+
+    static List<CalendarData.Kind> due(CalendarData data, List<Rule> rules, Instant scheduled, Instant now,
+                                       LocalDate done) {
         LocalDate pickup = data.reminderPickup(scheduled, now);
-        if (pickup == null) return new ArrayList<>();
+        if (pickup == null || pickup.equals(done)) return new ArrayList<>();
         List<CalendarData.Kind> collected = data.on(pickup);
         var due = EnumSet.noneOf(CalendarData.Kind.class);
         EnumSet<CalendarData.Kind> custom = customMaterials(rules);

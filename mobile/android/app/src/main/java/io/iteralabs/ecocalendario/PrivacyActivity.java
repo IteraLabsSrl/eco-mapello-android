@@ -42,6 +42,19 @@ public final class PrivacyActivity extends Activity {
         root.addView(back, backParams);
 
         if (notices) {
+            Button model = new Button(this, null, android.R.attr.borderlessButtonStyle);
+            model.setAllCaps(false);
+            model.setText("Licenze della fotocamera");
+            model.setOnClickListener(v -> {
+                try {
+                    String license = PrivacyPolicy.readAsset(this, "MOBILENET_LICENSE.txt");
+                    new android.app.AlertDialog.Builder(this).setTitle("Oggetti ed etichette")
+                        .setMessage(license).setPositiveButton("Chiudi",null).show();
+                } catch (IOException missing) {
+                    android.widget.Toast.makeText(this,"Licenza non disponibile", android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+            root.addView(model);
             root.addView(OpenSourceNotices.view(this, 0xFF152F2C, 16, dp(20)), new LinearLayout.LayoutParams(-1, 0, 1));
             return;
         }
