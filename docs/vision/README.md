@@ -1,42 +1,46 @@
-# Riconoscimento offline degli oggetti
+# Offline object recognition
 
-Il modello associa un’immagine a un termine di ricerca. La persona conferma il termine e sceglie materiale e condizioni fra le voci della guida di Mapello. La classificazione non stabilisce il contenitore. Per esempio, una bottiglia può essere di plastica oppure di vetro.
+The model suggests a term to look up in Mapello’s sorting guide. The user confirms the item and checks its material and condition before choosing a disposal method. For example, a bottle could be glass or plastic. Its shape alone cannot tell you which bin to use.
 
-## Dati e riproducibilità
+## Dataset and reproducibility
 
-Le annotazioni in [objects.csv](objects.csv) sono specifiche per Eco Mapello. Le classi originali di [TrashNet](https://github.com/garythung/trashnet) riguardano il materiale. Abbiamo esaminato le miniature di oltre 1.300 immagini e selezionato 886 esempi. La [licenza MIT del progetto](TrashNet-LICENSE.txt) è inclusa anche nelle app. Le immagini di addestramento restano fuori dal repository e dalle app.
+The original [TrashNet](https://github.com/garythung/trashnet) classes describe materials. We reviewed thumbnails of more than 1,300 images and selected 886 examples to [annotate by object](objects.csv) for Eco Mapello. The apps include [TrashNet’s MIT license](TrashNet-LICENSE.txt). Training images stay out of both the repository and the apps.
 
-Dalla radice del progetto, scaricare [dataset-resized.zip](https://raw.githubusercontent.com/garythung/trashnet/master/data/dataset-resized.zip) in output/waste-qa/trashnet.zip. Controllare l'archivio prima di estrarlo.
+Download [dataset-resized.zip](https://raw.githubusercontent.com/garythung/trashnet/master/data/dataset-resized.zip) to `output/waste-qa/trashnet.zip`. Run these commands from the repository root to verify the archive before extraction.
 
 ```sh
 python3 docs/vision/check.py output/waste-qa/trashnet.zip
 unzip -n output/waste-qa/trashnet.zip 'dataset-resized/*/*.jpg' -d output/waste-qa/
 ```
 
-I percorsi delle immagini nel CSV sono relativi a dataset-resized. La suddivisione segue blocchi di numeri consecutivi per cartella, con 80 file candidati per addestramento, 20 per validazione e 20 per test ogni 120 immagini nella prima selezione. Per le vaschette già presenti fra gli sconosciuti abbiamo conservato le stesse partizioni. Per le nuove vaschette di plastica dal numero 241 in poi usiamo come confini 349 per la fine dell’addestramento e 406 per la fine della validazione. Le altre vaschette metalliche aggiunte in questa fase vanno nell’addestramento. Le foto ambigue sono in parte escluse. Il controllo esclude duplicati byte per byte. Lo stesso oggetto potrebbe ricomparire da una diversa angolazione in più blocchi.
+The CSV paths are relative to `dataset-resized`. We split the images as follows.
 
-| Classe | Addestramento | Validazione | Test |
+- In the initial selection, each block of 120 consecutive file numbers within a folder contributed 80 training candidates, 20 validation candidates and 20 test candidates.
+- Trays previously labeled as unknown kept their original split. For newly added plastic trays numbered 241 and above, training ends at 349 and validation ends at 406. The remaining plastic trays go into the test set. Additional metal trays went into the training set.
+- We excluded some ambiguous images. The verification script checks for byte-for-byte duplicates. Different views of the same object may still occur in multiple splits.
+
+| Object class | Training | Validation | Test |
 |---|---:|---:|---:|
-| Bottiglia o flacone | 154 | 37 | 43 |
-| Vasetto o barattolo | 36 | 7 | 6 |
-| Lattina o scatola metallica | 57 | 16 | 11 |
-| Cartone | 72 | 17 | 18 |
-| Carta | 76 | 19 | 16 |
-| Vaschetta | 61 | 23 | 25 |
-| Altro o sconosciuto | 131 | 30 | 31 |
-| **Totale** | **587** | **149** | **150** |
+| Bottle or dispenser | 154 | 37 | 43 |
+| Jar or tub | 36 | 7 | 6 |
+| Can or tin | 57 | 16 | 11 |
+| Cardboard | 72 | 17 | 18 |
+| Paper | 76 | 19 | 16 |
+| Tray | 61 | 23 | 25 |
+| Other or unknown | 131 | 30 | 31 |
+| **Total** | **587** | **149** | **150** |
 
-## Interpretazione dei risultati
+## How to interpret the results
 
-I due classificatori usano rappresentazioni diverse, fornite da Apple Vision e MobileNet. La versione iOS consulta prima il modello specializzato. Android accetta prima eventuali risposte del modello generico con punteggio alto e filtra i fotogrammi con pochi dettagli. Se manca un risultato attendibile, rimane la ricerca per nome. La fotocamera e i modelli funzionano senza rete. Le immagini degli utenti non vengono conservate, trasmesse o usate per l'addestramento.
+The two classifiers use different image features from Apple Vision and MobileNet. The iOS app checks its specialized model first. Android filters out frames with little detail and gives priority to high-scoring matches from the general model. Users can always search by name when the camera cannot make a reliable suggestion. Recognition runs offline. The apps never store, upload or train on users’ photos.
 
-Le foto del test raffigurano soprattutto oggetti singoli su sfondo uniforme. Sono pochi i vasetti e gli esempi con disordine, riflessi o luci difficili. Le misure riguardano le proposte del modello specializzato sulle immagini selezionate e non stimano l'affidabilità della raccolta differenziata nelle case. La foto PET esterna e la banana di controllo sono escluse dal CSV.
+Most test photos show a single object against a plain background. Few examples show jars, clutter, reflections or difficult lighting. These results measure the specialized classifiers on the selected images. They cannot predict how reliably households will sort waste. The external PET bottle photo and the banana control image are excluded from the CSV.
 
-## Misure sui 150 esempi riservati
+## Results on 150 held-out images
 
-| Modello | Proposte corrette | Proposte errate | Astensioni | Vaschette corrette su 25 | Bottiglie corrette su 43 |
+| Model | Correct suggestions | Incorrect suggestions | No suggestion | Trays identified out of 25 | Bottles identified out of 43 |
 |---|---:|---:|---:|---:|---:|
 | Apple Vision | 87 | 2 | 61 | 21 | 35 |
 | [Android MobileNet](../../mobile/android/model/README.md) | 94 | 8 | 48 | 19 | 38 |
 
-Il test deriva da un ampliamento di quello delle prime beta, con nuove annotazioni per le vaschette. Non è un confronto indipendente con le versioni precedenti. I numeri non misurano il riconoscimento del testo sulle etichette.
+This test expands the early beta dataset with new tray annotations. The overlap prevents an independent comparison with earlier releases. These figures do not measure text recognition on packaging labels.

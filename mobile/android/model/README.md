@@ -1,25 +1,31 @@
-# MobileNet V1 e classificatore di oggetti per la guida locale
+# MobileNet V1 and the local sorting guide’s object classifier
 
-Il [modello di Google](https://www.kaggle.com/models/google/mobilenet-v1) usa immagini RGB 160 × 160 e moltiplicatore di profondità 0,5. I [pesi inclusi](../app/src/main/assets/mobilenet.weights) hanno licenza [Apache 2.0](../app/src/main/assets/MOBILENET_LICENSE.txt). Il codice Java esegue le convoluzioni di questo preciso modello su CPU. Nessun servizio, libreria nativa di inferenza o download alla prima esecuzione. Il menu Avvisi open source include la licenza del modello.
+[Google’s MobileNet V1](https://www.kaggle.com/models/google/mobilenet-v1) uses 160 × 160 RGB images and a depth multiplier of 0.5. The [bundled weights](../app/src/main/assets/mobilenet.weights) are licensed under [Apache 2.0](../app/src/main/assets/MOBILENET_LICENSE.txt). Java code runs the model’s convolutions on the CPU. Inference requires no remote service, native inference library or first-run download. The app includes the model license in its open source notices.
 
-L’app analizza il ritaglio quadrato mostrato sullo schermo ed esclude inquadrature uniformi o prive di dettaglio. Un oggetto riconosciuto da ImageNet può suggerire un termine solo se il nome è nella lista ammessa e il punteggio raggiunge 0,80. Se viene riconosciuto un animale con un punteggio di almeno 0,55 la ricerca si ferma. Negli altri casi il classificatore specializzato usa le 512 attivazioni di MobileNet per distinguere bottiglie, barattoli, lattine, cartone, carta, vaschette e oggetti sconosciuti. Per questi ultimi, o se il punteggio è sotto la soglia calibrata, l'app propone una nuova inquadratura o la ricerca manuale.
+## How a frame becomes a suggestion
 
-I punteggi non indicano la probabilità che la destinazione sia corretta. La persona deve scegliere la voce e verificare materiale, pulizia e condizioni prima di ricevere indicazioni. La fotocamera non salva immagini e non invia dati.
+1. The app analyzes the square crop shown on screen. It skips uniform frames and those with too little detail.
+2. An ImageNet match can suggest a search term only if the class is on the approved list and its score reaches 0.80. An animal match with a score of at least 0.55 stops the search.
+3. Otherwise, a specialized classifier uses 512 MobileNet features to distinguish bottles, jars, cans, cardboard, paper, trays and unknown objects. For unknown items or scores below the calibrated threshold, the app prompts the user to reframe the object or search manually.
 
-## Riproduzione dei pesi
+A score measures the model’s match to an object class. It cannot tell you whether a disposal method is correct. The user must confirm the item and check its material, cleanliness and condition. The app neither saves the frames nor sends them anywhere.
 
-Questa preparazione manuale è facoltativa. Il build utilizza i pesi inclusi. Nella cartella di questo file eseguire con Python 3 e la sola libreria standard.
+## Reproduce the MobileNet weights
+
+This step is optional because the build uses the bundled weights. Run these commands from the directory containing this README. The script uses Python 3 and its standard library.
 
 ```sh
 curl -fLSs https://storage.googleapis.com/download.tensorflow.org/models/mobilenet_v1_2018_02_22/mobilenet_v1_0.5_160.tgz -o /tmp/mobilenet_v1_0.5_160.tgz
 python3 prepare.py /tmp/mobilenet_v1_0.5_160.tgz
 ```
 
-Lo script controlla l’archivio e il FlatBuffer TensorFlow con SHA-256. Estrae i tensori dei pesi e delle polarizzazioni nell’ordine dei 28 strati convoluzionali. Produce 5.306.532 byte in formato float32 little-endian senza codice eseguibile. L’impronta SHA-256 attesa è `747398037cd4478398b52d88201a3120f5467d8d1a7f3466406797fb6edea9b3`. La numerazione di [ImageNetLabels.txt](https://storage.googleapis.com/download.tensorflow.org/data/ImageNetLabels.txt) parte dalla classe 0 di sfondo.
+The script checks SHA-256 digests for the archive and TensorFlow FlatBuffer. It extracts weight and bias tensors in the order of the 28 convolutional layers. The output contains 5,306,532 bytes of little-endian float32 data and no executable code. Its expected SHA-256 digest is `747398037cd4478398b52d88201a3120f5467d8d1a7f3466406797fb6edea9b3`. Class 0 in [ImageNetLabels.txt](https://storage.googleapis.com/download.tensorflow.org/data/ImageNetLabels.txt) represents the background.
 
-## Addestramento del classificatore specializzato
+## Train the specialized classifier
 
-Il classificatore usa le [annotazioni per oggetto](../../../docs/vision/objects.csv) su un sottoinsieme di [TrashNet](https://github.com/garythung/trashnet) di Gary Thung e Mindy Yang con [licenza MIT](../../../docs/vision/TrashNet-LICENSE.txt). Nessuna immagine di addestramento entra nell'app o nel repository. Per riprodurre i pesi con JDK 17 e Python 3, scaricare [dataset-resized.zip](https://raw.githubusercontent.com/garythung/trashnet/master/data/dataset-resized.zip) in `output/waste-qa/trashnet.zip`. Dalla radice del progetto eseguire in una cartella di lavoro pulita.
+The classifier uses [object annotations](../../../docs/vision/objects.csv) for a subset of [TrashNet](https://github.com/garythung/trashnet) by Gary Thung and Mindy Yang, distributed under the [MIT License](../../../docs/vision/TrashNet-LICENSE.txt). Training images are excluded from the app and repository.
+
+To reproduce the classifier weights, install JDK 17 and Python 3. Download [dataset-resized.zip](https://raw.githubusercontent.com/garythung/trashnet/master/data/dataset-resized.zip) to `output/waste-qa/trashnet.zip`. Run the following commands from the root of a clean checkout.
 
 ```sh
 set -e
@@ -35,8 +41,12 @@ java -cp "$work" io.iteralabs.ecocalendario.Train "$labels" "$work/features" "$w
 cmp "$work/waste-head.weights" "$assets/waste-head.weights"
 ```
 
-`Embed` ritaglia il quadrato centrale, ridimensiona con interpolazione bilineare e calcola le 512 caratteristiche sulla CPU. `Train` sottrae la media delle sole 587 immagini di addestramento, normalizza i vettori e stima una regressione logistica multinomiale regolarizzata. Usa 90 epoche e seme 2008. Su 149 immagini di validazione sceglie la soglia che massimizza le risposte corrette con precisione fra le proposte almeno dell'85% e rifiuto degli sconosciuti almeno del 90%. La soglia selezionata è 0,55.
+`Embed` takes a center square crop, resizes it with bilinear interpolation and computes 512 features on the CPU. `Train` subtracts the mean calculated from the 587 training images alone, normalizes the vectors and fits a regularized multinomial logistic regression model. Training runs for 90 epochs with random seed 2008.
 
-I [pesi inclusi](../app/src/main/assets/waste-head.weights) occupano 16.471 byte. L'impronta SHA-256 ottenuta con Corretto 17 su macOS ARM è `76fe80f0a55b82182df71d7a1730adfe6f09e653dd7214b72bf1f5d16397b704`. Decoder JPEG e interpolazione su piattaforme diverse potrebbero produrre piccole differenze.
+On 149 validation images, the code selects the threshold that maximizes correct suggestions while meeting two constraints. At least 85% of suggestions must be correct, and the classifier must reject at least 90% of unknown objects. The selected threshold was 0.55.
 
-Sul campione di test riservato di 150 immagini, il classificatore ha proposto un oggetto in 102 casi, di cui 94 corretti. Ha scartato 28 dei 31 sconosciuti. Lo sfondo spesso uniforme e la possibile presenza dello stesso oggetto ripreso da più angoli limitano il valore predittivo di questa prova in una casa reale. La conferma dell'utente è sempre necessaria.
+The [bundled classifier weights](../app/src/main/assets/waste-head.weights) occupy 16,471 bytes. Corretto 17 on macOS ARM produced SHA-256 digest `76fe80f0a55b82182df71d7a1730adfe6f09e653dd7214b72bf1f5d16397b704`. Differences in JPEG decoding and interpolation across platforms may produce small variations.
+
+## Test results
+
+On the [150 held-out images](../../../docs/vision/README.md), the classifier suggested an object in 102 cases and got 94 right. It rejected 28 of 31 unknown objects. The plain backgrounds and possible overlap between views of the same object limit how well this test predicts performance in a home. Users must always confirm the result.
