@@ -1,0 +1,11 @@
+body.mascali{--ink:#33233d;--jade:#873850;--soft:#644e60;--edge:#e7dce1;background:#fcf8f6}
+.mascali .eco-hero{--village:url('./hero.svg');background:#322343}
+.mascali .eco-hero::before{background:linear-gradient(90deg,#322343 2%,#322343ac 25%,transparent 55%),var(--village) center right /cover no-repeat}
+.mascali .hero-copy time{color:#ffd9a1}
+.mascali :is(nav button[aria-current],nav button:hover,.shortcut-icon,.date-tile,.selection,.eco-reminder,.grid button[aria-pressed=true]){background:#ffede5}
+.mascali .booking-note{color:var(--soft);margin-top:12px}
+.mascali :is(button,a,summary):focus-visible{outline:3px solid var(--jade);outline-offset:3px}
+@media(max-width:740px){
+.mascali .eco-hero::before{width:100%;background:linear-gradient(#322343,transparent 42%) bottom right/100% calc((100vw - 32px)*.46875) no-repeat,var(--village) bottom right/100% auto no-repeat}
+.mascali .hero-copy{padding-bottom:clamp(142px,39vw,260px)}
+}

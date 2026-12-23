@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.StringJoiner;
 import static io.iteralabs.ecocalendario.CalendarData.*;
 
-/** The date of each row is the evening of exposure, not the morning of collection. */
+/** Mapello uses set-out evenings. Other towns use pickup dates, including active mornings. */
 final class WidgetContent {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEE d", IT);
     record Card(String heading, String title, String detail) {}
@@ -16,8 +16,27 @@ final class WidgetContent {
     private final CalendarData data;
     private final LocalDate tonight;
     private final boolean done;
+    private final LocalDate first;
+    private final AciSchedule aci;
+    final int id;
+    final boolean rotate;
+    String town() { return aci == null ? "mapello" : aci.town; }
+    String label() { return aci == null ? data.municipality() : Towns.label(town()); }
+    boolean acireale() { return aci != null; }
 
     WidgetContent(CalendarData data, LocalDate tonight, boolean done) {
+        this(data,tonight,done,null,0,false);
+    }
+
+    WidgetContent(CalendarData data, LocalDate tonight, boolean done, AciSchedule aci, int id, boolean rotate) {
+        this(data,tonight,done,aci,id,rotate,java.time.LocalTime.NOON);
+    }
+
+    WidgetContent(CalendarData data, LocalDate tonight, boolean done, AciSchedule aci, int id, boolean rotate, java.time.LocalTime time) {
+        this.first = aci == null ? tonight.plusDays(1) : aci.featured(tonight,time);
+        this.aci = aci;
+        this.id = id;
+        this.rotate = rotate;
         this.data = data;
         this.tonight = tonight;
         this.done = done;
@@ -29,8 +48,24 @@ final class WidgetContent {
         return names.toString();
     }
 
+    private String hours() {
+        return aci.hours(" alle ");
+    }
+
     Card card(boolean compact) {
-        LocalDate pickup = tonight.plusDays(1);
+        LocalDate pickup = first;
+        if (aci != null) {
+            String title = aci.materials(pickup);
+            String detail;
+            if (title == null) detail = "Aggiorna il calendario";
+            else if (title.isEmpty()) detail = "Domani";
+            else if (first.equals(tonight)) detail = aci.overnight() ? "Oggi entro le " + aci.deadline() : "Oggi " + aci.hours("–");
+            else if (compact) detail = (aci.overnight() ? "Stasera " : "Domani ") + aci.hours("–");
+            else detail = (aci.overnight() ? "Stasera dalle " : "Domani dalle ") + hours();
+            if (aci.edits.containsKey(pickup)) detail += " · Modifica";
+            return new Card(label()+" · " + SHORT.format(pickup),
+                title == null ? "Date non disponibili" : title.isEmpty() ? "Nessun ritiro" : title, detail);
+        }
         String heading = data.municipality() + " · " + (compact ? DATE : SHORT).format(tonight);
         if (!data.covers(pickup)) {
             return new Card(heading, "Date non disponibili", "Aggiorna il calendario");
@@ -55,6 +90,17 @@ final class WidgetContent {
 
     Week week(int capacity) {
         List<String> rows = new ArrayList<>();
+        if (aci != null) {
+            for (int i=0;i<7 && rows.size()<capacity;i++) {
+                LocalDate date = first.plusDays(i);
+                String label = aci.materials(date);
+                if (label == null) break;
+                if (label.isEmpty() && !aci.edits.containsKey(date)) continue;
+                rows.add(SHORT.format(date) + (aci.edits.containsKey(date) ? "* " : " ") + (label.isEmpty() ? "Nessun ritiro" : label));
+            }
+            if (rows.isEmpty()) rows.add(aci.materials(first) == null ? "Date non disponibili" : "Nessun ritiro noto");
+            return new Week(label()+" · Ritiri",rows,"Dalle " + hours());
+        }
         int count = 0;
         int known = 0;
         boolean modified = false;

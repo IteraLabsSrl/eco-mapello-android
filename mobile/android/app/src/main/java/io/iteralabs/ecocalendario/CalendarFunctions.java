@@ -25,9 +25,20 @@ public final class CalendarFunctions extends AppFunctionService {
             callback.onError(new AppFunctionException(AppFunctionException.ERROR_FUNCTION_NOT_FOUND, "Funzione sconosciuta"));
             return;
         }
-        CalendarQuery.Result result = query.resolve(CalendarData.get(this), LocalDate.now(CalendarData.ROME));
+        String explicit = CalendarQuery.requestedTown(request.getParameters().getPropertyString("comune"));
+        String town = explicit.isEmpty() ? Towns.selected(this) : explicit;
+        LocalDate now = LocalDate.now(CalendarData.ROME);
+        String response = switch (town) {
+            case "mapello" -> {
+                CalendarData data = explicit.isEmpty() ? CalendarData.get(this) : CalendarData.bundled(this);
+                yield (data.imported() ? "" : "Mapello. ") + query.resolve(data, now).answer();
+            }
+            case "acireale", "ron1", "ron2", "mascali" -> query.localAnswer(AciSchedule.load(this,town),now);
+            case "ron" -> "Per Roncadelle specifica zona 1 o zona 2.";
+            default -> "Comune non disponibile. Scegli Mapello, Acireale, Mascali o Roncadelle con la zona.";
+        };
         GenericDocument answer = new GenericDocument.Builder<>("", "", "")
-            .setPropertyString(ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE, result.answer())
+            .setPropertyString(ExecuteAppFunctionResponse.PROPERTY_RETURN_VALUE, response)
             .build();
         callback.onResult(new ExecuteAppFunctionResponse(answer));
     }

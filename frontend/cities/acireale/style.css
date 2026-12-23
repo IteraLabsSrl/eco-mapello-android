@@ -1,0 +1,173 @@
+@import '../../src/home.css';
+* {box-sizing:border-box}
+body,h1,h2,p,ol {margin:0}
+body {line-height:1.45;background:#f4f8fa;--jade:#00647a;--ink:#113549;--edge:#d2e3e7;--soft:#49626b;color:var(--ink)}
+button,input,select,textarea {font:inherit;color:inherit}
+button {border:0;background:transparent;padding:0}
+a {color:var(--jade);font-weight:620;text-decoration:none}
+a svg {width:16px;height:16px;vertical-align:middle}
+a:hover {text-decoration:underline}
+ol {list-style:none;padding:0}
+h1 {letter-spacing:-.04em;font-size:clamp(28px,4vw,36px);line-height:1.2}
+h2 {font-size:21px;letter-spacing:-.03em}
+main:focus {outline:0}
+#home-logo-link {color:var(--ink)}
+#reading-mode {justify-self:end;padding:6px 12px;border:1px solid var(--edge);border-radius:12px;color:var(--jade);font-weight:bold;min-height:44px}
+#reading-mode span {font-size:20px}
+#reading-mode[aria-pressed=true],button.primary {background:var(--jade);color:white}
+nav button[aria-current],nav button:hover,.shortcut-icon,.date-tile,.selection,.eco-reminder {background:#e2f2f4}
+.eco-hero {--village:url('../../../cities/acireale/coast.svg');background:#063b55}
+.eco-hero::before {width:62%;background:linear-gradient(90deg,#063b55,transparent 46%),var(--village) center right /cover no-repeat}
+.hero-copy {max-width:60%;padding-right:10px}
+.hero-copy time {color:#b4f4eb}
+.hero-copy h1 {font-size:clamp(33px,3.8vw,52px);max-width:15ch}
+.hero-copy p {text-shadow:0 1px 5px #00344a}
+.eco-upcoming li {display:block;padding:0}
+.eco-upcoming li button {display:flex;gap:12px;width:100%;text-align:left;align-items:center;padding:16px 0}
+.waste-METALLO {background:#ffedab;color:#664100}
+.waste-PANNOLINI {background:#ffe5ef;color:#842855}
+.panel,.selection {padding:22px;border-radius:20px;border:1px solid var(--edge)}
+.panel {background:white}
+.panel p {margin:10px auto;color:#375667;line-height:1.55}
+.panel a {display:inline-block;margin:8px 14px 0 0}
+.reminder-panel {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px}
+.reminder-panel small {color:#365766}
+.reminder-panel label {font-size:14px}
+#status:empty,.actions:empty,[hidden] {display:none!important}
+select,input:not([type=checkbox]),textarea {background:#fff;border:1px solid #9abac4;border-radius:12px;padding:10px;min-height:44px;font-size:16px}
+.guide {max-width:730px;margin:0 auto 32px}
+.guide>p,.month>p {margin:6px 0 18px}
+.guide .panel {margin:18px 0}
+.guide label {font-size:19px;font-weight:650}
+.guide input,.guide textarea {display:block;width:100%;margin:12px 0}
+.actions,.switch,.guide-actions {display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:12px auto}
+.actions button,.switch button,.guide-actions button {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 14px;border:1px solid #b5cfd7;border-radius:13px;font-weight:600;background:white;color:var(--jade)}
+.actions button.primary {color:white;background:var(--jade)}
+.result {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;overflow-wrap:anywhere;border-top:1px solid var(--edge);padding:12px 0}
+.month {text-align:center;margin-bottom:32px}
+.switch h2 {min-width:9em;text-transform:capitalize}
+.switch button {padding:9px}
+button:disabled {opacity:.35;cursor:default}
+.selection {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px 18px}
+.selection .actions {margin:0}
+.selection b {display:block;text-align:left;margin-bottom:6px}
+.selection b::first-letter {text-transform:uppercase}
+.selection .window {display:block;text-align:left;font-size:.95em;line-height:1.35;margin-bottom:8px}
+.large .selection .window {font-size:1.1em}
+.selection .materials {justify-content:flex-start}
+.grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:18px 0}
+.grid button {min-width:0;background:white;min-height:100px;border-radius:12px;padding:8px 4px;display:flex;align-items:center;flex-direction:column;gap:4px;border:1px solid var(--edge)}
+.grid button>span {display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:100%}
+.grid .material {text-align:left;padding:4px;max-width:100%;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+.grid svg {flex:none}
+.grid [aria-pressed=true] {outline:2px solid var(--jade);background:#def1f3}
+.grid [aria-current] strong {background:var(--jade);color:white;padding:0 7px;border-radius:12px}
+dialog {width:min(94%,480px);max-height:88vh;overflow:auto;color:inherit;border:none;border-radius:20px;padding:22px}
+dialog::backdrop {background:#082c40aa}
+dialog p {margin:10px 0}
+dialog label {display:flex;gap:10px;min-height:46px;align-items:center}
+dialog input {width:20px;height:20px;accent-color:var(--jade)}
+video {max-width:100%}
+.large :is(p,label,.material,small,.evening b,.panel a,.result,nav button,.actions button) {font-size:1.18rem;line-height:1.5}
+.large .eco-columns {grid-template-columns:1fr}
+.large .eco-upcoming li button {flex-wrap:wrap}
+@media(max-width:980px){
+  .eco-bar {grid-template-columns:auto 1fr auto}
+  .eco-bar nav {justify-content:center;gap:1px}
+  .eco-bar nav button {padding:10px 8px}
+  .eco-columns {grid-template-columns:1fr}
+  .eco-tools {grid-template-columns:1fr 1fr}
+  .grid .material {flex-direction:column;text-align:center}
+}
+@media(max-width:740px){
+  .eco-bar {grid-template-columns:1fr auto}
+  .eco-hero::before {width:100%;background:linear-gradient(180deg,#063b55 0%,#063b55 15%,transparent 52%) bottom right/100% calc((100vw - 32px) * .469) no-repeat,var(--village) bottom right/100% auto no-repeat}
+  .hero-copy {max-width:100%;width:100%;padding:20px 17px clamp(142px,39vw,260px)}
+  .hero-copy h1 {font-size:clamp(28px,7vw,36px);max-width:none;margin:10px 0}
+  .hero-copy .material {font-size:14px;padding:6px 8px}
+  .hero-copy p {max-width:none;font-size:14px}
+  .eco-tools {grid-template-columns:1fr}
+  .eco-upcoming li button {display:grid;grid-template-columns:auto 1fr;gap:5px 12px}
+  #app-mobile-nav button {font-size:11px;min-width:0;line-height:1.18}
+  .grid {gap:4px}
+  .grid button {padding:4px 0;min-height:72px;border-radius:9px}
+  .grid .material span {display:none}
+  .grid .material {padding:2px;border-radius:5px}
+  .grid .material svg {width:15px;height:15px}
+  .grid button>span {gap:1px}
+  .grid b {font-size:13px}
+  .selection {justify-content:center;text-align:center;min-height:124px;padding:10px}
+  .selection b,.selection .window {text-align:center}
+  .selection .materials {justify-content:center}
+  .panel,.eco-reminder {padding:16px}
+  .switch h2 {font-size:18px}
+  .large #app-mobile-nav button {font-size:14px}
+  .large .hero-copy {padding-bottom:35vw}
+  .large .hero-copy .material {font-size:17px}
+}
+@media(max-width:370px){
+  .switch h2 {min-width:0;font-size:17px}
+  .grid {gap:3px}
+  .grid .material svg {width:13px;height:13px}
+}
+#alerts {width:100%;text-align:center;padding:0 0 16px;border-bottom:1px solid #b5cfd7}
+#alerts small {display:block;margin-top:8px}
+#alerts #disable {color:#853932;background:white}
+#alerts button[hidden] {display:none}
+
+.reminder-panel .diapers {display:flex;align-items:center;text-align:left;gap:10px;min-height:44px;max-width:370px;cursor:pointer}
+.diapers input {flex:none;width:21px;height:21px;accent-color:var(--jade)}
+.destination {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;max-width:100%}
+.destination button {display:flex;align-items:center;gap:6px;min-height:44px;padding:6px 10px;border-radius:12px;background:#e2f2f4;color:#064665;font-weight:600;line-height:1.35}
+.destination svg {width:18px;height:18px;flex:none}
+.material.waste-PANNOLINI {font-size:.77em;padding:3px 6px;gap:3px;background:#f5eef2;color:#68445d;align-self:center}
+.material.waste-PANNOLINI svg {width:14px;height:14px}
+.hero-copy .material.waste-PANNOLINI {background:#fff2fa;color:#70425e}
+.grid .material.waste-PANNOLINI {font-size:11px}
+/* Keep the icon beside its name, including for services booked separately.
+   The tallest cell sets the week height, so avoid stacking several icon rows. */
+@media(min-width:741px) {
+  .roncadelle .grid button {min-height:84px;gap:3px;padding:5px 3px}
+  .roncadelle .grid button>span {flex-direction:column;align-items:stretch;gap:3px}
+  .roncadelle .grid .material {flex-direction:row;align-self:stretch;text-align:left;padding:3px 4px;gap:4px;border-radius:7px}
+  .roncadelle .grid .material svg {width:15px;height:15px}
+  .roncadelle .grid .material span {min-width:0}
+  .roncadelle .grid .material.waste-PANNOLINI {font-size:12px}
+  .roncadelle.large .grid .material {font-size:1rem;line-height:1.3}
+}
+.booking-note {font-size:.92rem;margin:10px 0}
+.waste-VERDE {background:#e2f5d2;color:#24490c}
+.waste-INGOMBRANTI {background:#fce0e5;color:#7a152a}
+#town-reminders {max-width:680px;margin:auto}
+#town-reminders .eco-reminder {margin-top:16px}
+.reminders-only :is(#app-header,#app-mobile-nav,#app-footer,#town-reminders>h1) {display:none}
+.open-reminders {display:block;border:1px solid var(--edge);border-radius:16px;margin:0 auto 10px;padding:10px 18px;font-weight:650;color:var(--jade)}
+.browse details {border-top:1px solid var(--edge);padding-block:6px}
+.browse summary {min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:650;cursor:pointer}
+.browse summary::after {content:'+';font-size:22px}
+.browse details[open] summary::after {content:'−'}
+.browse details .destination>.material {display:none}
+.app-towns.eco-bar {display:flex;gap:12px;flex-wrap:wrap;touch-action:pan-y pinch-zoom;padding-block:10px}
+.app-towns #home-logo-link {font-size:18px;line-height:1.2;flex:1 1 124px;min-width:0}
+.app-towns #home-logo-link img {flex:none;height:auto}
+.app-towns #home-logo-link small {display:block;font-weight:550;letter-spacing:0;font-size:13px;color:var(--soft)}
+.app-towns .open-reminders {margin:0;min-height:48px}
+.app-towns button {-webkit-tap-highlight-color:transparent}
+.app-towns button:active {opacity:.72}
+.app-towns :is(#eco-change-town,#eco-star) {min-height:48px;color:var(--jade);font-weight:650;cursor:pointer}
+.app-towns #eco-change-town {padding:0 12px;border-radius:16px;background:color-mix(in srgb,var(--jade) 9%,white);font-size:15px}
+.app-towns #eco-star {width:48px;font-size:26px;border:1px solid var(--edge);border-radius:50%;background:white}
+.app-towns #eco-star[aria-pressed=true] {color:white;background:var(--jade)}
+@media(max-width:1120px) {
+  .app-towns.eco-bar nav {order:1;flex-basis:100%;justify-content:center}
+}
+@media(max-width:630px) {
+  .app-towns .open-reminders {order:2;margin:auto;flex-basis:100%}
+}
+@media(max-width:475px) {
+  .app-towns.eco-bar {gap:8px}
+  .app-towns #home-logo-link {flex-basis:90px;font-size:16px}
+  .app-towns #home-logo-link img {display:none}
+  .app-towns #eco-change-town {padding:0 8px;font-size:14px}
+  .app-towns #reading-mode {padding-inline:6px}
+}

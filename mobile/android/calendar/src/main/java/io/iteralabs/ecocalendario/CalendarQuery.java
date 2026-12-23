@@ -28,6 +28,31 @@ enum CalendarQuery {
         return null;
     }
 
+    // A missing parameter follows the selected calendar. Never guess a zone.
+    static String requestedTown(String value) {
+        if (value == null || value.trim().isEmpty()) return "";
+        String name = value.toLowerCase(java.util.Locale.ITALIAN)
+            .replaceAll("[·,–—-]", " ").trim().replaceAll("\\s+", " ");
+        return switch (name) {
+            case "mapello", "acireale", "mascali" -> name;
+            case "roncadelle" -> "ron";
+            case "roncadelle zona 1", "roncadelle zona uno", "roncadelle 1", "roncadelle zona prima", "ron1" -> "ron1";
+            case "roncadelle zona 2", "roncadelle zona due", "roncadelle 2", "roncadelle zona seconda", "ron2" -> "ron2";
+            default -> "unknown";
+        };
+    }
+
+    String localAnswer(AciSchedule town, LocalDate today) {
+        LocalDate pickup = today.plusDays(dayOffset + (exposure ? 1 : 0));
+        String material = town.materials(pickup);
+        String prefix = town.label() + ". Ritiro di " + CalendarData.DAY.format(pickup) + ". ";
+        if (material == null) return prefix + "Calendario non disponibile.";
+        if (material.isEmpty()) return prefix + "Nessun ritiro.";
+        return prefix + material + ". " + (town.overnight()
+            ? "Esponi dalle " + town.hours(" della sera prima alle ") + " del ritiro."
+            : "Esponi dalle 02:00 alle 09:00 del giorno del ritiro.");
+    }
+
     Result resolve(CalendarData data, LocalDate todayInMapello) {
         LocalDate day = todayInMapello.plusDays(dayOffset);
         LocalDate pickup = exposure ? day.plusDays(1) : day;

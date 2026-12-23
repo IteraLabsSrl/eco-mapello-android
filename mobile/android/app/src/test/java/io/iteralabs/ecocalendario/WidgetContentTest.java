@@ -12,6 +12,31 @@ public final class WidgetContentTest {
     private final LocalDate tonight = LocalDate.of(2027, 1, 7);
     private final LocalDate pickup = tonight.plusDays(1);
 
+    @Test public void townsKeepMorningAndUseLocalVoiceData() {
+        for (var id : List.of("acireale","ron1","ron2","mascali")) {
+            int hour = id.equals("acireale") ? 9 : id.equals("mascali") ? 4 : 6;
+            LocalDate day = LocalDate.of(2027,1,id.equals("ron2") ? 5 : 4);
+            var town = new AciSchedule(id,Map.of(day,"Organico"),Map.of());
+            var closing = java.time.LocalTime.of(hour,0);
+            var before = new WidgetContent(null,day,false,town,1,false,closing.minusMinutes(1));
+            assertEquals("Organico",before.card(false).title());
+            assertTrue(before.week(7).rows().get(0).contains("Organico"));
+            assertEquals("Nessun ritiro",new WidgetContent(null,day,false,town,1,false,closing).card(true).title());
+            String answer = CalendarQuery.PICKUP_TODAY.localAnswer(town,day);
+            assertTrue(answer.contains(town.label()));
+            if (id.equals("mascali")) {
+                assertTrue(answer.contains("22:00 della sera prima alle 04:00"));
+                assertTrue(before.card(true).detail().contains("04:00"));
+                assertTrue(before.week(7).footer().contains("22:00 alle 04:00"));
+            }
+            assertTrue(answer.contains("Organico"));
+            assertTrue(CalendarQuery.EXPOSURE_TONIGHT.localAnswer(town,day).contains("Nessun ritiro"));
+            var skipped = new AciSchedule(id,town.days,Map.of(day,""));
+            assertEquals(day.plusDays(1),skipped.featured(day,closing.minusMinutes(1)));
+            assertTrue(CalendarQuery.PICKUP_TOMORROW.localAnswer(town,LocalDate.of(2027,12,31)).contains("non disponibile"));
+        }
+    }
+
     private CalendarData sample() {
         var dates = new TreeMap<LocalDate, List<Kind>>();
         dates.put(tonight, List.of(Kind.ORGANICO));

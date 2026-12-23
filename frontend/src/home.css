@@ -1,0 +1,416 @@
+:root {
+  --ink: #132f2c;
+  --jade: #07695b;
+  --edge: #dce5df;
+  --soft: #5b6d68;
+  --page: min(1112px, calc(100% - 88px));
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+}
+body { background:#f6f8f5; color:var(--ink); font-family:var(--font); }
+button, summary { cursor:pointer; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline:3px solid #469477; outline-offset:3px; }
+.eco-bar,.main-container,#app-footer { width:var(--page); margin-inline:auto; }
+#app-header { background:white; border-bottom:1px solid var(--edge); }
+.eco-bar { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; min-height:82px; gap:16px; }
+#home-logo-link { display:inline-flex; align-items:center; justify-self:start; gap:11px; font-size:23px; font-weight:740; letter-spacing:-.9px; }
+#home-logo-link img { border-radius:12px; }
+.eco-bar nav,.eco-lang,nav button,.eco-links,.eco-links a { display:flex; align-items:center; }
+.eco-bar nav { gap:5px; }
+nav button,.eco-lang button { font-weight:600; color:var(--soft); }
+nav button { gap:8px; padding:11px 18px; font-size:15px; border-radius:14px; }
+nav button svg { width:18px; height:18px; }
+nav button[aria-current],nav button:hover { color:var(--jade); background:#e4f2e9; }
+.eco-lang { justify-self:end; background:#f0f3f0; border-radius:12px; padding:4px; }
+.eco-lang button { border-radius:9px; font-size:13px; padding:6px 12px; }
+.eco-lang button[aria-pressed=true] { background:white; box-shadow:0 1px 5px #16392f1a; color:var(--jade); }
+#app-mobile-nav { display:none; }
+.main-container { padding:32px 0 0; }
+.eco-hero { position:relative; isolation:isolate; border-radius:28px; overflow:hidden; background:#013e37; color:#fff; min-height:300px; display:flex; align-items:center; }
+.eco-hero::before { content:""; position:absolute; inset:0 0 0 auto; width:63%; z-index:-1; background:linear-gradient(90deg,#013e37,transparent 36%),var(--village) right 7% / cover no-repeat; }
+.hero-copy { padding:40px 48px; max-width:64%; }
+.hero-copy time { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:600; letter-spacing:.03em; color:#d5efae; }
+.hero-copy time svg { width:18px; height:18px; }
+.hero-copy time,.date-tile { text-transform:uppercase; }
+.hero-copy h1 { font-size:clamp(38px, 4vw, 55px); font-weight:690; letter-spacing:-.046em; line-height:1.04; margin:20px 0 16px; text-wrap:balance; max-width:17ch; }
+.hero-copy p { font-size:17px; color:#e4f1ed; letter-spacing:-.01em; }
+.hero-copy .materials { margin:18px 0; justify-content:start; }
+.hero-copy .material { font-size:clamp(17px, 1.5vw, 21px); font-weight:700; padding:9px 14px; }
+.eco-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:18px; }
+.eco-shortcuts button {
+  display:flex; align-items:center; gap:14px; padding:16px 20px;
+  background:white; border:1px solid #c7dcd3; border-radius:20px;
+  font-size:1.13rem; line-height:1.3; font-weight:690; letter-spacing:-.02em;
+  text-align:left; overflow-wrap:anywhere; color:var(--ink);
+}
+.eco-shortcuts button:hover { border-color:var(--jade); background:#f0f8f2; }
+.eco-shortcuts button:active { background:#e4f2e9; }
+.eco-shortcuts small { display:block; font-size:.9rem; font-weight:480; letter-spacing:0; color:#435f56; margin-top:3px; }
+.shortcut-icon { display:grid; place-items:center; flex:none; width:46px; height:46px; border-radius:14px; color:var(--jade); background:#e4f2e9; }
+.eco-shortcuts button>svg { flex:none; margin-left:auto; color:var(--jade); width:20px; }
+.eco-columns { display:grid; grid-template-columns:minmax(0, 1.65fr) minmax(330px,1fr); align-items:start; gap:32px; margin:34px 0 40px; }
+.eco-section-title { margin:0 0 16px; }
+.eco-section-title,.eco-reminder h2 { font-size:23px; font-weight:690; line-height:1.3; letter-spacing:-.035em; }
+.eco-links a:hover,.eco-links button:hover { text-decoration:underline; }
+.eco-upcoming ol,.eco-reminder,.eco-actions { border:1px solid var(--edge); background:white; border-radius:20px; box-shadow:0 3px 6px #13443504; }
+.eco-upcoming ol { padding:0 22px; }
+.eco-upcoming li { display:flex; align-items:center; gap:16px; padding:19px 0; }
+.eco-upcoming li+li,.eco-actions details+a,.eco-actions button+a { border-top:1px solid #e8eee9; }
+.date-tile { display:grid; justify-items:center; flex:none; width:54px; padding:7px 0; font-size:11px; letter-spacing:.04em; font-weight:680; color:var(--jade); background:#edf5ee; border-radius:13px; }
+.date-tile strong { font-size:23px; letter-spacing:-.035em; line-height:1.13; }
+.evening { margin-right:auto; min-width:max-content; display:grid; gap:3px; }
+.evening b { font-size:16px; letter-spacing:-.02em; font-weight:650; }
+.evening b::first-letter { text-transform:uppercase; }
+.evening span { font-size:13px; color:var(--soft); }
+.materials { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:7px; }
+.material { display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border-radius:11px; font-size:13px; font-weight:620; letter-spacing:-.01em; }
+.material svg { width:16px; height:16px; }
+.waste-CARTA { color:#1e6099; background:#e8f2ff; }
+.waste-ORGANICO { color:#834727; background:#fff0dd; }
+.waste-PLASTICA { color:#773a99; background:#f4e9fc; }
+.waste-VETRO { color:#236a45; background:#dbf3e5; }
+.waste-RSU { color:#404c63; background:#edf0f5; }
+.eco-tools { display:grid; gap:16px; }
+.eco-reminder { padding:22px; }
+.eco-actions { padding:0 22px; }
+.eco-actions summary,.eco-actions a,.eco-actions button { display:flex; width:100%; text-align:left; align-items:center; font-size:15px; font-weight:580; letter-spacing:-.01em; padding:17px 0; gap:12px; list-style:none; }
+.eco-actions summary::-webkit-details-marker,.eco-reminder summary::-webkit-details-marker { display:none; }
+.eco-actions svg { width:20px; height:20px; color:var(--jade); flex:none; }
+.eco-actions svg:last-child { margin-left:auto; color:var(--soft); width:17px; }
+.eco-install[open] summary svg:last-child,.eco-voice[open] summary svg:last-child { transform:rotate(180deg); }
+.eco-install p { color:var(--soft); font-size:14px; margin-bottom:14px; }
+.eco-actions summary:hover,.eco-actions a:hover,.eco-actions button:hover { color:var(--jade); }
+.eco-apk,.eco-voice { position:relative; border-top:1px solid #e8eee9; scroll-margin-block:12px; }
+.eco-voice summary:focus-visible { outline-offset:-3px; border-radius:10px; }
+.voice-guide { padding-top:8px; margin:0 0 16px; font-size:.9rem; line-height:1.55; }
+.voice-guide h3 { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:1rem; font-weight:680; }
+.voice-guide h3 span { color:#714215; background:#fff0d3; font-size:.78rem; font-weight:600; padding:2px 8px; border-radius:8px; }
+.voice-guide p { color:#435f56; margin:6px 0; }
+.voice-guide strong { color:var(--ink); font-weight:650; }
+.eco-actions .voice-guide a {
+  width:fit-content; max-width:100%; min-height:46px; margin:14px auto 0;
+  justify-content:center; text-align:center; gap:9px; padding:12px 16px;
+  border-radius:14px; background:#e4f2e9; color:var(--jade);
+}
+.eco-actions .voice-guide a:hover { background:#d2ebdf; }
+.eco-actions .voice-guide a svg:last-child { margin:0; color:inherit; }
+.voice-guide a+h3 { border-top:1px solid var(--edge); margin-top:12px; padding-top:12px; }
+.eco-apk a { width:calc(100% - 48px); line-height:1.35; color:var(--jade); }
+.eco-apk a:hover span { text-decoration:underline; }
+.eco-apk small,.eco-voice small { display:block; font-size:.8rem; color:var(--soft); font-weight:500; margin-top:3px; }
+.eco-actions .eco-apk summary { position:absolute; top:12px; right:-8px; width:44px; height:44px; justify-content:center; padding:0; border-radius:50%; }
+.eco-apk summary svg:last-child { width:21px; height:21px; color:var(--jade); margin:0; }
+.eco-apk summary:hover,.eco-apk details[open] summary { background:#e4f2e9; }
+.apk-guide { margin:0 0 16px; padding:16px; border-radius:14px; background:#f1f6f2; font-size:.9rem; line-height:1.5; overflow-wrap:anywhere; }
+.apk-guide h3 { font-weight:680; font-size:1rem; }
+.apk-guide ol { list-style:decimal; padding-left:1.3em; }
+.apk-guide li { padding-left:.2em; margin-top:.6em; }
+.apk-guide li::marker { font-weight:700; color:var(--jade); }
+.apk-guide p { color:#435f56; border-top:1px solid var(--edge); margin-top:12px; padding-top:12px; }
+#app-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; border-top:1px solid var(--edge); padding:22px 0 32px; font-size:13px; color:var(--soft); }
+#footer-disclaimer { flex:1 1 36rem; line-height:1.6; }
+#footer-disclaimer a { color:var(--jade); text-decoration:underline; text-underline-offset:2px; }
+#footer-disclaimer strong { font-weight:650; color:#38554e; }
+.eco-links { flex-wrap:wrap; gap:18px; color:var(--jade); font-weight:590; }
+.eco-links a { gap:3px; }
+.eco-links svg { width:14px; height:14px; }
+#privacy-modal-content h3 { font-weight:650; }
+#app-content>h1 { color:var(--ink); letter-spacing:-.04em; }
+#app-content>h1 + div { margin-bottom:44px; }
+@media (max-width:1020px) {
+  :root { --page:calc(100% - 48px); }
+  .eco-bar nav button { padding:11px 12px; }
+  .eco-columns { gap:18px; grid-template-columns:minmax(0,1.5fr) minmax(300px,1fr); }
+  .eco-upcoming li { gap:12px; }
+  .eco-upcoming ol,.eco-actions { padding-inline:16px; }
+  .eco-reminder { padding:18px; }
+  .hero-copy { padding:32px; }
+  .eco-hero { min-height:264px; }
+  .hero-copy p { font-size:16px; }
+}
+@media (max-width:800px) {
+  .eco-columns { grid-template-columns:1fr; gap:22px; }
+  .eco-tools { grid-template-columns:1fr 1fr; align-items:start; }
+  .eco-bar nav button svg { display:none; }
+  .hero-copy { max-width:68%; }
+  .hero-copy h1 { font-size:38px; }
+}
+@media (max-width:740px) {
+  :root { --page:calc(100% - 32px); }
+  .eco-apk,.eco-voice { scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom)); }
+  .eco-bar { min-height:68px; grid-template-columns:1fr auto; }
+  #home-logo-link { font-size:20px; gap:9px; }
+  #home-logo-link img { width:34px; border-radius:10px; }
+  .eco-bar nav { display:none; }
+  #app-mobile-nav { display:flex; justify-content:space-around; position:fixed; bottom:0; left:0; right:0; z-index:40; border-top:1px solid var(--edge); background:white; padding:6px 8px max(6px, env(safe-area-inset-bottom)); }
+  #app-mobile-nav button { flex:1; flex-direction:column; gap:2px; padding:7px 2px; font-size:12px; }
+  #app-mobile-nav svg { width:21px; height:21px; }
+  .main-container { padding-top:18px; }
+  .eco-hero { border-radius:22px; min-height:260px; align-items:start; }
+  .eco-hero::before { width:100%; background:linear-gradient(90deg,#013e37e8 0%,#013e3796 54%,transparent 82%),var(--village) right 62% / cover no-repeat; }
+  .hero-copy { padding:23px 21px 95px; max-width:100%; }
+  .hero-copy time { font-size:12px; }
+  .hero-copy h1 { font-size:clamp(30px,7vw,37px); margin:14px 0 12px; }
+  .hero-copy p { max-width:24ch; font-size:15px; line-height:1.38; text-shadow:0 1px 4px #013e37; }
+  .hero-copy .material { font-size:15px; padding:7px 10px; }
+  .hero-copy .materials { margin:12px 0; }
+  .eco-shortcuts { gap:12px; margin-top:14px; }
+  .eco-shortcuts button { font-size:1rem; padding:12px 14px; gap:10px; }
+  .eco-columns { margin:24px 0; }
+  .eco-section-title { margin-bottom:12px; }
+  .eco-section-title,.eco-reminder h2 { font-size:20px; }
+  .eco-tools { grid-template-columns:1fr; }
+  .eco-upcoming li { display:grid; grid-template-columns:auto 1fr; gap:7px 13px; padding:15px 0; }
+  .date-tile { grid-row:span 2; align-self:start; width:48px; }
+  .evening { min-width:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:0 8px; }
+  .evening b { font-size:15px; }
+  .evening span,.material { font-size:12px; }
+  .materials { justify-content:flex-start; gap:5px; }
+  .material { border-radius:9px; padding:5px 8px; }
+  #app-footer { padding:18px 0 calc(108px + env(safe-area-inset-bottom)); }
+}
+@media (max-width:620px) {
+  .eco-shortcuts { gap:10px; }
+  .eco-shortcuts button { flex-direction:column; text-align:center; gap:7px; padding:12px 6px; border-radius:16px; }
+  .eco-shortcuts button>svg { display:none; }
+  .shortcut-icon { width:38px; height:38px; border-radius:12px; }
+  .shortcut-icon svg { width:21px; height:21px; }
+  .eco-shortcuts small { font-size:.84rem; }
+}
+@media (max-width:370px) {
+  .eco-section-title { font-size:18px; }
+  .eco-upcoming ol { padding-inline:12px; }
+  .material { gap:4px; padding:5px 6px; }
+}
+.eco-reminder { background:#e9f4e8; border-color:#d6e8d7; }
+.eco-prompt { display:flex; gap:13px; align-items:flex-start; }
+.eco-prompt>span { background:#fff; color:var(--jade); display:grid; place-items:center; width:44px; height:44px; border-radius:14px; flex:none; }
+.eco-prompt h2 { font-size:19px; }
+.eco-prompt p,.reminder-panel>p { font-size:14px; line-height:1.45; color:#435f56; margin-top:4px; }
+.reminder-panel { margin-top:18px; }
+.reminder-panel summary,.reminder-panel button { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border-radius:12px; font-size:14px; font-weight:600; background:var(--jade); color:white; list-style:none; }
+.reminder-panel summary:hover,.reminder-panel button:hover { background:#045749; }
+.reminder-panel summary svg { width:17px; height:17px; }
+.reminder-panel details[open] summary svg { transform:rotate(180deg); }
+.reminder-panel details[open] summary { padding:0; color:var(--jade); background:none; }
+.reminder-panel #reminder-disclosure { font-size:13px; line-height:1.5; }
+.eco-opt-fields { display:flex; align-items:end; flex-wrap:wrap; gap:12px; }
+.eco-hour { width:60px; min-height:43px; padding:9px 5px; background:white; border:1px solid #c9d6ce; border-radius:10px; }
+#disable-notifications-btn { background:white; color:#9c2c20; }
+.reminder-panel button:disabled { opacity:.65; }
+.reminder-sync { margin-top:1rem; border-top:1px solid #b1cfc2; padding-top:.85rem; }
+.reminder-sync p { margin-block:.45rem; color:#355048; }
+.reminder-sync button[hidden] { display:none; }
+.reminder-panel .reminder-edit-time summary { color:var(--jade); background:transparent; padding:0; }
+.reminder-panel .reminder-edit-time summary:hover { background:transparent; text-decoration:underline; }
+.reminder-edit-time .eco-opt-fields { margin-top:12px; }
+.reminder-sync p { font-size:14px; line-height:1.45; }
+.reminder-sync #toggle-reminder-sync { justify-content:space-between; width:100%; min-height:44px; padding:0; background:transparent; color:var(--ink); text-align:left; font-size:15px; }
+#toggle-reminder-sync::after { content:""; flex:none; width:42px; height:24px; border-radius:20px; background:radial-gradient(circle at 12px 50%,white 8px,transparent 9px) #677873; }
+#toggle-reminder-sync[aria-pressed=true]::after { background:radial-gradient(circle at 30px 50%,white 8px,transparent 9px) var(--jade); }
+#reminder-sync-status { color:var(--jade); font-weight:600; }
+#disable-notifications-btn { margin-top:10px; }
+#reminder-times { display:grid; gap:8px; }
+.reminder-time { display:flex; align-items:center; gap:4px; }
+.reminder-panel .remove-reminder-time,.reminder-panel #add-reminder-time { min-width:44px; min-height:44px; padding:0 12px; background:white; color:var(--jade); border:1px solid #c9d6ce; }
+.reminder-panel .remove-reminder-time:hover,.reminder-panel #add-reminder-time:hover { background:#f3f7f3; }
+.reminder-panel #add-reminder-time { margin-top:8px; }
+.reminder-panel .remove-reminder-time { color:#9c2c20; }
+.reminder-panel .remove-reminder-time[hidden],.reminder-panel #add-reminder-time[hidden] { display:none; }
+.reminder-time svg,#add-reminder-time svg { width:18px; height:18px; }
+/* Short tablet and laptop screens: tighten the home so it fits without scrolling. */
+@media (min-width:741px) and (max-height:860px) {
+  .main-container { padding-top:20px; }
+  .eco-hero { min-height:clamp(200px, 30vh, 300px); }
+  .hero-copy { padding-block:24px; }
+  .hero-copy h1 { margin:12px 0 10px; }
+  .eco-columns { margin:20px 0 24px; }
+  .eco-upcoming li { padding:13px 0; }
+  .eco-actions summary,.eco-actions a { padding:13px 0; }
+  .reminder-panel { margin-top:12px; }
+}
+/* Family Hub fridges: a 1080x1920 touch screen used standing, so every target is at least 48px. */
+@media (pointer:coarse) and (min-width:1000px) and (min-height:1500px) {
+  .eco-settings #reading-mode { height:48px; min-width:48px; }
+}
+
+/* The town name doubles as the selector. The adjacent app icon still goes home. */
+.eco-bar.with-towns { display:flex; gap:10px; min-height:76px; }
+.with-towns #home-logo-link { justify-content:center; flex:0 0 44px; height:44px; gap:0; font-size:0; border-radius:12px; }
+.with-towns #home-logo-link img { height:auto; }
+.with-towns #eco-choose,.eco-controls a {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  min-height:44px; border-radius:13px; white-space:nowrap; padding:6px 12px;
+  color:var(--jade); background:color-mix(in srgb,var(--jade) 8%,white);
+  font-weight:650; line-height:1.2;
+}
+.with-towns #eco-choose { font-size:19px; letter-spacing:-.03em; color:var(--ink); }
+.with-towns #eco-choose svg { width:18px; height:18px; color:var(--jade); }
+.with-towns .eco-zone { font-size:14px; letter-spacing:0; font-weight:650; color:var(--jade); }
+.with-towns nav { margin-inline:auto; justify-content:center; }
+.with-towns nav button { white-space:nowrap; min-height:44px; }
+.eco-controls a { font-size:15px; }
+.eco-controls a svg { width:21px; height:21px; }
+.with-towns #eco-choose:hover,.eco-controls a:hover { background:color-mix(in srgb,var(--jade) 15%,white); text-decoration:none; }
+.with-towns #reading-mode { min-width:44px; height:44px; padding:4px 8px; }
+.with-towns .eco-settings { gap:10px; }
+@media (min-width:741px) and (max-width:1180px) {
+  .with-towns nav button { padding-inline:8px; }
+}
+@media (max-width:1090px) and (min-width:741px) {
+  .with-towns .eco-controls a span { display:none; }
+  .with-towns .eco-controls a { width:44px; padding:0; }
+}
+@media (max-width:950px) and (min-width:741px) {
+  .with-towns nav button svg { display:none; }
+}
+@media (max-width:740px) {
+  .eco-bar.with-towns { min-height:66px; }
+  .with-towns nav + .eco-controls { margin-inline-start:auto; }
+}
+@media (max-width:650px), (min-width:741px) and (max-width:900px) {
+  .with-towns .eco-controls a span,.with-towns .eco-prefix { display:none; }
+  .with-towns .eco-controls a { width:44px; padding:0; }
+  .with-towns .eco-lang { padding:0; }
+  .with-towns .eco-lang button { width:44px; min-height:44px; padding:0; font-size:14px; color:var(--jade); }
+  .with-towns .eco-lang button[aria-pressed=true] { display:none; }
+  .eco-bar.with-towns,.with-towns .eco-settings { gap:6px; }
+  .with-towns #eco-choose { padding-inline:9px; gap:5px; font-size:17px; }
+}
+@media (max-width:370px) {
+  .eco-bar.with-towns { width:calc(100% - 16px); }
+  .eco-bar.with-towns,.with-towns .eco-settings { gap:4px; }
+  .with-towns #eco-choose { padding-inline:6px; font-size:16px; }
+  .with-towns .eco-zone { font-size:13px; }
+}
+
+/* Favourites and town-independent reminder centre */
+.eco-bar.with-towns {touch-action:pan-y pinch-zoom}
+#eco-star,.agenda-item button {display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border-radius:12px;background:none;color:var(--jade);font-weight:650}
+#eco-star svg,.agenda-item svg {width:22px;height:22px;flex:none}
+#eco-star[aria-pressed=true],.agenda-item [aria-pressed=true] svg {color:#a66100}
+#eco-star:hover,.agenda-item button:hover {background:#f7f5eb}
+@media (max-width:1220px) and (min-width:741px) {
+  .with-towns .eco-controls a span {display:none}
+  .with-towns .eco-controls a {width:44px;padding:0}
+}
+@media (min-width:741px) and (max-width:870px) {
+  .with-towns nav button {padding-inline:5px;font-size:14px}
+}
+@media (max-width:405px) {
+  .eco-bar.with-towns,.with-towns .eco-settings {gap:1px}
+  .with-towns #eco-choose {padding-inline:4px;gap:4px}
+  .with-towns .eco-zone {border-left:1px solid currentColor;padding-left:4px}
+  .with-towns #home-logo-link {flex-basis:36px}
+  .with-towns #home-logo-link img {width:32px}
+}
+@media (max-width:344px) {
+  .with-towns #eco-choose {font-size:15px;letter-spacing:-.05em}
+  .with-towns #eco-choose svg {width:13px}
+  .with-towns .eco-zone {font-size:12px}
+  .with-towns .eco-zone span {display:none}
+}
+#town-reminders {max-width:660px;margin:0 auto 32px}
+#town-reminders .eco-reminder[hidden] {display:none}
+#town-reminders h1 {font-size:clamp(28px,4vw,36px);font-weight:750}
+#town-reminders .eco-reminder,.agenda-block {margin-top:16px;border-radius:22px;padding:clamp(16px,3vw,26px)}
+.agenda-block {background:white;border:1px solid var(--edge,#dce6e1)}
+.agenda-block h2 {font-size:1.2rem}
+.agenda-block p {font-size:.96rem;line-height:1.5;color:#465c59;margin:6px 0 16px}
+.agenda-item,.agenda-edit,.agenda-block a {display:flex;align-items:center;gap:10px;min-height:58px}
+.agenda-item+.agenda-item,.agenda-block a+a {border-top:1px solid #e6eceb}
+.agenda-block a,.agenda-edit a {color:var(--jade);font-weight:650;padding-block:6px;flex:1}
+.agenda-edit {margin-bottom:16px}
+.agenda-edit a,.agenda-block b,.agenda-item>:last-child:not(:first-child) {margin-left:auto;flex:none}
+.agenda-block img,.agenda-edit img {border-radius:11px}
+.agenda-block small {display:block;font-size:.86rem;color:#48625a;font-weight:500}
+.agenda-block b {font-size:22px}
+.agenda-block button[data-pin] {gap:12px;text-align:left;padding:4px}
+.agenda-block button[data-first],.agenda-item>small {font-size:.85rem;padding:4px 8px;background:#eef6f4;border-radius:12px}
+.add-alarm summary {list-style:none;padding:14px 10px;text-align:center;background:var(--jade);color:white;border-radius:14px;font-weight:650;cursor:pointer;margin-top:12px}
+.add-alarm summary::-webkit-details-marker {display:none}
+.add-alarm[open] summary {background:#eef6f4;color:var(--jade)}
+#eco-offer {
+  display:flex; align-items:center; gap:8px; padding:12px 12px 12px 20px;
+  margin-bottom:16px; border:1px solid #c5ddd2; background:#edf6f1; border-radius:20px;
+}
+#eco-offer>span {margin-right:auto;line-height:1.35}
+#eco-offer small {display:block;font-size:.88rem;color:#35564e}
+#eco-offer button,#eco-cities button {
+  display:flex;align-items:center;gap:10px;justify-content:center;min-height:44px;
+  padding:10px 12px;color:#084f48;background:white;border-radius:13px;
+  font:650 1rem/1.3 var(--font);cursor:pointer;border:none;
+}
+#eco-cities {
+  margin:auto;box-sizing:border-box;width:min(92vw,460px);background:white;color:#12342f;border:none;
+  border-radius:26px;padding:0;box-shadow:0 12px 64px #062d3026;max-height:92dvh;overflow:auto;overscroll-behavior:contain;
+}
+#eco-cities::backdrop {background:#06282480;backdrop-filter:blur(4px)}
+.city-sheet {position:relative;padding:24px}
+#eco-cities h2 {margin:0 40px 18px 0;font:700 1.4rem/1.3 var(--font);letter-spacing:-.03em}
+#eco-cities button {width:100%;margin:7px 0;text-align:left;justify-content:flex-start;background:#f2f7f5}
+#eco-cities img,#zones strong {width:40px;height:40px;flex:none;border-radius:11px}
+#eco-cities button:hover,#eco-cities button[aria-current],#eco-offer button:hover {background:#def1e8}
+#eco-cities button[aria-current]::after {content:'✓';margin-left:auto;font-size:1.15rem}
+#eco-cities button[value=close],#eco-offer button[value=close] {
+  width:44px;min-width:44px;margin:0;padding:0;justify-content:center;background:transparent;
+}
+#eco-cities button[value=close] {position:absolute;top:14px;right:14px}
+#eco-cities button[value=close]:hover,#eco-offer button[value=close]:hover {background:#e5efea}
+#eco-cities button[value=back] {padding-left:0;margin:0 40px 4px 0;width:auto;background:transparent}
+#eco-cities p {font:400 .9rem/1.4 var(--font);margin:8px 0 16px;color:#3a5953}
+#eco-cities button[value=near],#eco-offer button[value=near] {background:var(--jade);color:white;justify-content:center}
+#eco-cities button[value=near]:hover,#eco-offer button[value=near]:hover {background:#064c43}
+#eco-cities button[disabled] {background:#e4ebe7;color:#49635b;cursor:default}
+#eco-cities button[aria-busy] {cursor:wait}
+#eco-cities svg,#eco-offer svg {width:20px;height:20px;flex:none}
+#eco-cities .town-search {
+  display:flex;align-items:center;gap:10px;padding-inline:12px;border:1px solid #8da49d;
+  border-radius:14px;color:#405f56;background:#fff;
+}
+#eco-cities .town-search:focus-within {outline:3px solid var(--jade);outline-offset:2px}
+#eco-cities .town-search input {
+  width:100%;min-width:0;min-height:46px;color:var(--ink);font:inherit;
+  font-size:1rem;outline:0;padding:0;border:none;background:transparent;
+}
+#eco-cities .town-search input::placeholder {color:#4a665c}
+#eco-cities #town-count {font-size:.875rem;font-weight:600;margin:16px 0 8px}
+#eco-cities .town-name {flex:1;min-width:0;overflow-wrap:anywhere}
+#eco-cities .town-name small {display:block;color:#426056;font-size:.84rem;font-weight:450}
+#eco-cities .town-pin svg {display:inline-block;width:16px;height:16px;vertical-align:-2px;margin-left:6px;color:#815309}
+#eco-cities .town-km {font-size:.85rem;font-weight:550;white-space:nowrap}
+#eco-cities mark {color:#19312b;background:#ffdf88;border-radius:3px}
+#eco-cities summary {font-weight:650;padding:12px 0;cursor:pointer}
+#eco-cities details a {display:inline-block;color:#075e54;margin:8px}
+#zones strong {display:grid;place-items:center;background:var(--jade);color:white}
+#zones small {margin-left:auto}
+@media(max-width:940px){
+  #eco-offer {display:grid;grid-template-columns:1fr auto auto;gap:4px;padding:10px 14px}
+  #eco-offer>span {grid-column:1/3}
+  #eco-offer button[value=close] {grid-row:1;grid-column:3}
+  #eco-offer button[value=town] {grid-column:2/4}
+}
+@media(max-width:480px){
+  #eco-offer {padding:10px;gap:6px}
+  #eco-offer button {font-size:.9rem;gap:5px;padding:8px}
+  #eco-offer svg {width:18px;height:18px}
+  #eco-cities button[value=close] {top:9px;right:9px}
+  .city-sheet {padding:18px}
+}
+@media(max-width:370px){#eco-offer button[value=near] svg {display:none}}
+@media(pointer:coarse) and (max-width:600px){
+  #eco-cities {margin:auto auto 0;width:100%;max-width:100%;border-radius:26px 26px 0 0}
+  .city-sheet {padding:18px 16px max(16px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+  #eco-cities[open] {animation:eco-rise .2s ease-out}
+  #zones:not([hidden]),#town-list:not([hidden]) {animation:eco-enter .18s ease-out}
+}
+@keyframes eco-rise {from{opacity:0;transform:translateY(16px)}}
+@keyframes eco-enter {from{opacity:0;transform:translateX(10px)}}
+
+#app-footer .eco-company { flex-basis:100%; margin:0; line-height:1.55; font-size:13px; overflow-wrap:anywhere; }
+#app-footer .eco-assistants { min-height:44px; display:inline-flex; gap:5px; align-items:center; }
+#app-footer .eco-town-links { display:flex; flex:1 0 100%; flex-wrap:wrap; align-items:center; gap:0 18px; font-size:14px; }
+.eco-town-links a { color:var(--jade); display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
+.eco-town-links a:hover { text-decoration:underline; }
+@media(max-width:540px){#app-footer .eco-town-links {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));column-gap:8px}.eco-town-links strong{grid-column:1/-1}}

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1280" height="600" viewBox="0 0 1280 600">
+  <title>Roncadelle · Il palazzo affacciato sul parco al tramonto</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#343779"/><stop offset=".23" stop-color="#8777a5"/><stop offset=".43" stop-color="#f99286"/><stop offset=".61" stop-color="#ffce87"/><stop offset="1" stop-color="#ffc16b"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff5aa"/><stop offset=".55" stop-color="#ffc17e" stop-opacity=".55"/><stop offset="1" stop-color="#ffc986" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wall" x2=".16" y2="1">
+      <stop stop-color="#ffe4ae"/><stop offset="1" stop-color="#f7ad76"/>
+    </linearGradient>
+    <linearGradient id="lawn" x2=".15" y2="1">
+      <stop stop-color="#a1b76a"/><stop offset=".59" stop-color="#478778"/><stop offset="1" stop-color="#265077"/>
+    </linearGradient>
+    <g id="bay">
+      <path fill="#fff1c8" d="M-11 38H11V72H-11ZM-11 92H11V131H-11Z"/>
+      <path fill="#503755" d="M-6 10H6V22H-6ZM-8 39H8V68H-8ZM-8 95H8V126H-8ZM-7 153H7V163H-7Z"/>
+      <path fill="#985563" d="M-12 72H12V75H-12ZM-12 129H12V132H-12ZM-12 91L0 85L12 91V94H-12Z"/>
+      <path fill="#774962" d="M-7 41H-2V66H-7ZM-7 98H-2V125H-7Z"/>
+      <path stroke="#fff1c8" stroke-width="2" d="M-7 138V142M7 138V142"/>
+    </g>
+    <g id="block">
+      <use xlink:href="#bay"/><use xlink:href="#bay" x="33"/><use xlink:href="#bay" x="66"/>
+    </g>
+    <g id="tower">
+      <path fill="url(#wall)" d="M0 0H82V191H0Z"/>
+      <path fill="#dc7c57" d="M82 0L111 13V187L82 191Z"/>
+      <path fill="#ffd7a3" d="M0 0H8V191H0ZM75 0H82V191H75Z"/>
+      <path fill="#bd6050" d="M0 152H82V191H0Z"/>
+      <path fill="#ffd293" d="M-3 -5H85V3H-3ZM-3 149H85V154H-3Z"/>
+      <path fill="#a24547" d="M-6 -5L18 -26H67L88 -5Z"/>
+      <path fill="#763042" d="M67 -26L117 8L87 -5Z"/>
+      <path fill="#64304a" d="M-6 -5H88V0H-6Z"/>
+      <use xlink:href="#bay" transform="translate(24 2) scale(1 1.12)"/>
+      <use xlink:href="#bay" transform="translate(58 2) scale(1 1.12)"/>
+      <path fill="#8b4453" d="M91 52L100 56V84L91 81ZM91 111L100 113V144L91 141Z"/>
+    </g>
+    <g id="poplar">
+      <path fill="#26294d" d="M-3 0L-1 -124H5L6 0Z"/>
+      <path fill="#174450" d="M-1 -18Q-32 -20 -21 -65Q-28 -99 -11 -133Q-7 -164 2 -185Q13 -166 15 -126Q27 -108 22 -61Q29 -15 -1 -18Z"/>
+      <path fill="#438771" d="M-17 -33Q-28 -43 -21 -65Q-28 -99 -11 -133Q-7 -164 2 -185L-4 -113L5 -132L-9 -69L0 -87Z"/>
+    </g>
+    <g id="oak">
+      <path fill="#372846" d="M-9 0L-4 -52L-36 -91L-2 -66L4 -127L9 -56L40 -83L11 -45L16 0Z"/>
+      <path fill="#1e4957" d="M-40 -51C-76 -45 -103 -78 -85 -106Q-105 -136 -61 -147Q-56 -178 -25 -171Q-7 -204 27 -175Q76 -182 71 -145Q105 -128 82 -96Q96 -57 45 -62Q10 -38 -3 -59Q-27 -39 -40 -51Z"/>
+      <path fill="#3c8266" d="M-82 -69Q-96 -86 -85 -106Q-105 -136 -61 -147Q-56 -178 -25 -171Q-7 -204 27 -175Q-5 -161 -16 -130Q-35 -144 -57 -104Q-29 -123 -22 -108Q-59 -97 -52 -80Q-70 -82 -82 -69Z"/>
+      <path fill="#91aa58" d="M-91 -113Q-91 -146 -61 -147Q-56 -178 -25 -171Q-7 -204 27 -175Q4 -181 -13 -163Q-47 -166 -54 -139Q-75 -137 -91 -113Z"/>
+    </g>
+    <g id="birds" fill="none" stroke="#48335f" stroke-linecap="round" stroke-width="4">
+      <path d="M0 10Q11 3 21 11Q26 0 42 0M52 24Q62 19 70 26Q74 19 87 18M73 -14Q82 -17 89 -14Q94 -21 103 -22"/>
+    </g>
+    <g id="hedge">
+      <path d="M0 0Q-7 -32 22 -28Q27 -51 60 -34Q77 -42 84 -19Q107 -24 113 0Z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1280V600H0Z"/>
+  <circle fill="url(#glow)" cx="546" cy="254" r="290"/>
+  <circle fill="#fff6bb" cx="546" cy="254" r="85"/>
+  <g fill="#ffd19e">
+    <path d="M565 227Q617 210 651 214Q689 198 752 216L836 224Z" opacity=".8"/>
+    <path d="M143 216Q176 195 253 193Q320 180 354 201L467 216Z" opacity=".5"/>
+    <path d="M274 268Q349 247 416 254Q471 239 512 254L563 261Z"/>
+    <path d="M900 158L1000 146Q1047 119 1108 133Q1142 133 1191 149Z" opacity=".36"/>
+  </g>
+  <use xlink:href="#birds" x="723" y="156"/>
+  <use xlink:href="#birds" transform="translate(328 170) scale(.7)"/>
+  <path fill="#a86371" d="M0 279L108 296L189 271L245 284L324 272L405 287L460 278L534 309L602 294L676 304L793 258L928 305L1045 288L1125 244L1220 251L1280 217V439H0Z"/>
+  <path fill="#624e75" d="M0 260L88 276L153 259L219 304L298 285L391 329L468 314L569 337L702 298L939 342L1029 306L1152 282L1239 311L1280 283V444H0Z"/>
+  <g fill="#443e66">
+    <use xlink:href="#hedge" transform="translate(0 408) scale(2)"/>
+    <use xlink:href="#hedge" transform="translate(169 413) scale(2.4)"/>
+    <use xlink:href="#hedge" transform="translate(389 399) scale(1.7)"/>
+    <use xlink:href="#hedge" transform="translate(532 418) scale(2.4)"/>
+    <use xlink:href="#hedge" transform="translate(1051 406) scale(2.5)"/>
+  </g>
+  <path fill="url(#lawn)" d="M0 395H1280V600H0Z"/>
+  <g transform="translate(566 253)">
+    <path fill="#ac524b" d="M68 20L119 -8H412L469 20Z"/>
+    <path fill="#8e4251" d="M121 -8V-22H134V-8ZM376 -8V-21H389V-8Z"/>
+    <path fill="url(#wall)" d="M68 20H450V190H68Z"/>
+    <path fill="#b96655" d="M68 157H450V190H68Z"/>
+    <path fill="#f2bc83" d="M55 20H448V29H55ZM71 155H451V160H71Z"/>
+    <path fill="#6a3044" d="M66 18H453V23H66Z"/>
+    <g transform="translate(100 19)">
+      <use xlink:href="#block"/>
+      <use xlink:href="#block" x="99"/>
+      <use xlink:href="#block" x="198"/>
+      <use xlink:href="#bay" x="297"/>
+      <use xlink:href="#bay" x="330"/>
+    </g>
+    <g fill="#ffda74">
+      <path d="M60 47H71V75H60ZM258 58H272V87H258ZM357 59H371V84H357ZM93 115H107V144H93ZM160 115H173V144H160Z"/>
+    </g>
+    <path fill="#ffdfa1" d="M238 154H292V190H238Z"/>
+    <path fill="#6b3547" d="M251 190V158C251 138 279 138 279 158V190Z"/>
+    <path fill="#fff4cc" d="M232 96H298V102H232ZM232 80H298V84H232Z"/>
+    <path stroke="#fff4cc" stroke-width="4" d="M235 82V98M245 82V98M255 82V98M265 82V98M275 82V98M285 82V98M295 82V98"/>
+    <use xlink:href="#tower"/>
+    <use xlink:href="#tower" x="448"/>
+  </g>
+  <path fill="#edb574" d="M0 453Q419 448 817 442Q767 462 671 460Q390 463 0 483Z"/>
+  <path fill="#f8d294" d="M816 443C814 453 877 461 879 483C879 514 735 531 527 600H849C856 559 1009 517 968 485C950 471 857 457 846 443Z"/>
+  <path fill="#ce8764" d="M846 443C869 461 956 478 951 503Q968 499 962 485Q954 473 856 450 846 443Z"/>
+  <path fill="#275b5c" d="M0 444H475Q584 451 764 446Q492 464 357 460Q180 492 0 495ZM967 445H1280V580Q1186 523 992 499L1168 501Z"/>
+  <use xlink:href="#poplar" transform="translate(638 447) scale(.63)"/>
+  <use xlink:href="#poplar" transform="translate(586 449) scale(.92)"/>
+  <use xlink:href="#poplar" transform="translate(546 448) scale(.72)"/>
+  <use xlink:href="#poplar" transform="translate(1073 453) scale(.92)"/>
+  <use xlink:href="#oak" transform="translate(511 451) scale(.68)"/>
+  <use xlink:href="#oak" transform="translate(406 460) scale(1.04)"/>
+  <use xlink:href="#oak" transform="translate(125 464) scale(1.61)"/>
+  <use xlink:href="#oak" transform="translate(1176 462) scale(1.19)"/>
+  <use xlink:href="#oak" transform="translate(1276 491) scale(1.82)"/>
+  <g fill="#1e4252">
+    <use xlink:href="#hedge" x="1123" y="469"/>
+    <use xlink:href="#hedge" transform="translate(270 470) scale(1.4)"/>
+    <use xlink:href="#hedge" x="105" y="473"/>
+    <use xlink:href="#hedge" x="415" y="482"/>
+  </g>
+  <path fill="#192d50" d="M0 491Q143 455 276 499Q392 489 523 543Q646 545 734 600H0ZM870 600Q1049 529 1090 549Q1178 488 1280 507V600Z"/>
+  <g fill="#387974">
+    <use xlink:href="#hedge" transform="translate(352 596) scale(1.7)"/>
+    <use xlink:href="#hedge" transform="translate(1125 590) scale(1.64)"/>
+  </g>
+  <path fill="#152343" d="M0 516Q433 571 644 600H0ZM982 600Q1186 560 1280 561V600Z"/>
+  <path stroke="#ffd785" stroke-linecap="round" stroke-width="6" d="M507 548h4m-23 -7h3m-1 16h6m705 -8h5m8 -10h3m0 14h5M693 496h4m8 -7h2M1085 522h2"/>
+</svg>

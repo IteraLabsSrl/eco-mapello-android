@@ -1,0 +1,1 @@
+Added Acireale, Mascali and both zones of Roncadelle. Search by town or province, optionally sort towns by distance and manage favourites, reminders and widgets. Manual selection works without location access. Look for Eco Calendario on the Android TV home screen.

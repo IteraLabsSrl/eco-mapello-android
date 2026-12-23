@@ -1,7 +1,7 @@
 <resources>
-    <string name="widget_tonight_label">Eco Mapello · Stasera</string>
-    <string name="widget_compact_label">Eco Mapello · Compatto</string>
-    <string name="widget_week_label">Eco Mapello · Settimana</string>
+    <string name="widget_tonight_label">Eco Calendario · Stasera</string>
+    <string name="widget_compact_label">Eco Calendario · Compatto</string>
+    <string name="widget_week_label">Eco Calendario · Settimana</string>
     <string name="widget_compact_description">Cosa esporre stasera nel formato 2 × 2, anche senza rete.</string>
     <string name="widget_week_description">Cosa esporre nelle prossime sette sere. Ingrandisci il widget per vedere più date.</string>
     <color name="widget_surface">#E5F5E9</color>

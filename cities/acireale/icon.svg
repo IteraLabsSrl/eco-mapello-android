@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+ <title>Eco Acireale · Trunzu di Aci sul mare</title>
+ <defs>
+  <linearGradient id="sea" x2=".4" y2="1"><stop stop-color="#087988"/><stop offset="1" stop-color="#002941"/></linearGradient>
+  <linearGradient id="bulb" x1=".2" y1=".1" x2=".8" y2=".95"><stop stop-color="#ffd6ff"/><stop offset=".5" stop-color="#db94ee"/><stop offset="1" stop-color="#954dd6"/></linearGradient>
+ </defs>
+ <path fill="url(#sea)" d="M0 0H1024V1024H0Z"/>
+ <path fill="#a2e77a" d="M399 418C268 462 143 378 146 225Q213 243 267 234C365 221 423 303 399 418Z"/>
+ <path fill="#68d99d" d="M616 414C588 264 740 205 881 240Q849 273 838 335C813 425 705 461 616 414Z"/>
+ <path fill="#dafa85" d="M510 340C388 259 417 143 529 70C641 174 612 282 510 340Z"/>
+ <path fill="none" stroke="#146663" stroke-width="23" stroke-linecap="round" d="M254 310Q368 347 431 471M765 312Q649 359 594 471M521 191L507 398"/>
+ <path fill="none" stroke="#efc1ff" stroke-width="35" stroke-linecap="round" d="M372 389L435 476M655 393L592 476M510 313V435"/>
+ <path fill="url(#bulb)" d="M512 398C831 398 854 665 650 733Q544 760 514 804Q490 765 375 733C167 664 192 398 512 398Z"/>
+ <path fill="#963db6" d="M361 459Q230 626 466 737Q319 686 303 596Q287 522 361 459M665 458Q804 599 576 729Q737 590 665 458M485 456Q430 581 512 714Q400 593 485 456"/>
+ <path fill="none" stroke="#fff6e5" stroke-width="26" stroke-linecap="round" d="M393 555Q406 487 444 471"/>
+ <path d="M210 780Q336 741 477 823T815 780M342 875Q507 959 681 875" fill="none" stroke="#83efe4" stroke-width="37" stroke-linecap="round"/>
+</svg>

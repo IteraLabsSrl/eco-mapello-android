@@ -1,0 +1,42 @@
+/* Apply to <body class="roncadelle"> after the shared calendar stylesheet. */
+.roncadelle {
+  --ron-night: #212050;
+  --ron-jade: #41428b;
+  --ron-mist: #ecebfb;
+  --ron-sun: #ffe59f;
+  --ink: #202046;
+  --jade: var(--ron-jade);
+  --edge: #d7d9eb;
+  --soft: #525273;
+  color: var(--ink);
+  background: #f7f7fc;
+}
+.roncadelle .eco-hero {
+  --village: url('./hero.svg');
+  background: var(--ron-night);
+  color: white;
+}
+.roncadelle .eco-hero::before {
+  width: 62%;
+  background: linear-gradient(90deg, var(--ron-night) 3%, rgba(33,32,80,.87) 24%, transparent 52%),
+              var(--village) center right / cover no-repeat;
+}
+.roncadelle .hero-copy time { color: var(--ron-sun); }
+.roncadelle .hero-copy p { color: #faf7ff; text-shadow: 0 1px 5px var(--ron-night); }
+.roncadelle :is(nav button[aria-current],nav button:hover,.shortcut-icon,.date-tile,.selection,.eco-reminder,.grid button[aria-pressed=true]) {
+  background: var(--ron-mist);
+}
+.roncadelle .eco-shortcuts button { border-color: var(--edge); }
+.roncadelle .eco-shortcuts button:hover { border-color: var(--jade); background: #f5f4ff; }
+.roncadelle .eco-shortcuts button:active { background: var(--ron-mist); }
+.roncadelle :is(.eco-shortcuts small,.panel p,.reminder-panel small) { color: var(--soft); }
+.roncadelle :is(button,a,summary):focus-visible { outline: 3px solid var(--jade); outline-offset: 3px; }
+.roncadelle :is(.eco-hero button,.eco-hero a):focus-visible { outline-color: var(--ron-sun); }
+@media (max-width: 740px) {
+  .roncadelle .eco-hero::before {
+    width: 100%;
+    background: linear-gradient(var(--ron-night) 0%, var(--ron-night) 12%, transparent 48%) bottom right / 100% calc((100vw - 32px) * .46875) no-repeat,
+                var(--village) bottom right / 100% auto no-repeat;
+  }
+  .roncadelle .hero-copy { padding-bottom: clamp(142px,39vw,260px); }
+}

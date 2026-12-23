@@ -9,7 +9,6 @@ import android.graphics.*;
 import android.graphics.drawable.*;
 import android.net.Uri;
 import android.os.*;
-import android.provider.Settings;
 import android.speech.RecognizerIntent;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -24,7 +23,7 @@ import java.util.*;
 import static android.view.ViewGroup.LayoutParams.*;
 import static io.iteralabs.ecocalendario.CalendarData.*;
 
-public final class MainActivity extends Activity {
+public class MainActivity extends Activity {
     private static final int PAPER=0xFFFAF9F3, INK=0xFF152F2C, MUTED=0xFF546E68,
         GREEN=0xFF075E54, LIME=0xFFD8F68C, MIST=0xFFE6F1EC, WHITE=Color.WHITE, BORDER=0xFFE1E7DE;
     private static final String[] TABS = {"Oggi", "Calendario", "Guida", "Altro"};
@@ -59,11 +58,18 @@ public final class MainActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (state == null && Intent.ACTION_MAIN.equals(getIntent().getAction()) &&
+                !television() && !getIntent().hasExtra("town") && !(this instanceof AlertsActivity)) {
+            var ids = Towns.favorites(this);
+            if (!ids.isEmpty()) Towns.remember(this,ids.get(0));
+        }
+        if (routeTown(getIntent())) return;
         data = CalendarData.get(this);
         today = LocalDate.now(ROME);
         selected = today;
         if (state != null) {
             tab = state.getInt("tab");
+            if (state.containsKey("tvDay")) tvDay = LocalDate.parse(state.getString("tvDay"));
             selected = LocalDate.parse(state.getString("date"));
             exportYear = state.getInt("exportYear");
             exportProfile = state.getString("exportProfile");
@@ -77,7 +83,9 @@ public final class MainActivity extends Activity {
             shortcut = CalendarQuery.fromId(state.getString("shortcut"));
         } else {
             shortcut = shortcutFrom(getIntent());
+            openPickup(getIntent());
         }
+        if (this instanceof AlertsActivity) tab = 3;
         root = column();
         root.setBackgroundColor(PAPER);
         setContentView(root);
@@ -115,6 +123,46 @@ public final class MainActivity extends Activity {
         return states;
     }
 
+    private boolean television() {
+        return getSystemService(UiModeManager.class).getCurrentModeType() == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION;
+    }
+    private boolean routeTown(Intent intent) {
+        if (this instanceof AlertsActivity || television()) return false;
+        String requested = intent.getStringExtra("town");
+        if (requested != null && (java.util.Arrays.asList(Towns.IDS).contains(requested) || requested.equals("bundled"))) {
+            intent.removeExtra("town");
+            if ("bundled".equals(requested) && CalendarData.get(this).imported()) {
+                Towns.choose(this,"mapello");
+                return true;
+            }
+            Towns.remember(this,"bundled".equals(requested) ? "mapello" : requested);
+        }
+        if (Towns.selected(this).equals("mapello")) return false;
+        Intent destination = new Intent(this,AcirealeActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        if (shortcutFrom(intent) != null) destination.putExtra("query",shortcutFrom(intent).id);
+        destination.putExtra("pickupDay",intent.getStringExtra("pickupDay"));
+        startActivity(destination);
+        finish();
+        return true;
+    }
+
+    private boolean openPickup(Intent intent) {
+        String day = intent.getStringExtra("pickupDay");
+        if (day == null) return false;
+        if (!data.profileKey().equals(intent.getStringExtra("profile"))) {
+            android.widget.Toast.makeText(this,"Questo avviso riguarda un altro calendario. Selezionalo in Altro.",android.widget.Toast.LENGTH_LONG).show();
+            return false;
+        }
+        try {
+            LocalDate pickup = LocalDate.parse(day);
+            if (!data.covers(pickup)) return false;
+            selected = pickup.minusDays(1); // The Mapello month displays set-out evenings.
+            shortcut = null;
+            tab = 1;
+            return true;
+        } catch (java.time.DateTimeException invalid) { return false; }
+    }
+
     private CalendarQuery shortcutFrom(Intent intent) {
         String action = intent.getAction();
         return action != null && action.startsWith(QUERY_ACTION)
@@ -125,6 +173,9 @@ public final class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (routeTown(intent)) return;
+        data = CalendarData.get(this);
+        if (openPickup(intent)) { render(); return; }
         CalendarQuery requestedQuery = shortcutFrom(intent);
         if (requestedQuery != null) {
             shortcut = requestedQuery;
@@ -139,6 +190,7 @@ public final class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putInt("tab", tab);
+        if (tvDay != null) out.putString("tvDay",tvDay.toString());
         out.putString("date", selected.toString());
         out.putInt("exportYear", exportYear);
         out.putString("exportProfile", exportProfile);
@@ -154,15 +206,21 @@ public final class MainActivity extends Activity {
             if (selected.equals(today)) selected = now;
             today = now;
             render();
+        } else if (television() && tvCalendar != null && tvDay == null && !Towns.selected(this).equals("mapello")) {
+            render();
         }
     }
     private void watchMidnight() {
         handler.removeCallbacks(rollover);
-        handler.postDelayed(rollover, Math.max(1000, Duration.between(Instant.now(), today.plusDays(1).atStartOfDay(ROME)).toMillis()+100));
+        var next = television() ? AciSchedule.nextTransition(ZonedDateTime.now(ROME)).atZone(ROME)
+            : today.plusDays(1).atStartOfDay(ROME);
+        handler.postDelayed(rollover, Math.max(1000, Duration.between(Instant.now(), next).toMillis()+100));
     }
     @Override protected void onResume() {
         super.onResume();
+        if (isFinishing()) return;
         PhoneCorrectionSync.publish(this);
+        updateFavorite();
         updateDate();
         if ((tab == 0 || tab == 3) && notificationsAllowed != Reminder.notificationsAllowed(this)) render();
         watchMidnight();
@@ -220,17 +278,106 @@ public final class MainActivity extends Activity {
     }
     private boolean largeLayout() { return getResources().getConfiguration().fontScale >= 1.6f; }
     private LinearLayout badges() { return largeLayout() ? column() : row(); }
-    private void header() {
-        LinearLayout h=row(); padding(h,20,14);
+    private Button favorite;
+    private void updateFavorite() {
+        if (favorite == null) return;
+        boolean pinned = Towns.favorites(this).contains("mapello");
+        favorite.setTextColor(pinned ? WHITE : GREEN);
+        favorite.setBackground(withFocusRing(this,bg(pinned ? GREEN : WHITE,24)));
+        favorite.setText(pinned ? "★" : "☆");
+        favorite.setContentDescription(pinned ? "Rimuovi Mapello dai preferiti" : "Aggiungi Mapello ai preferiti");
+    }
+    private boolean tabletNavigation() {
+        return getResources().getBoolean(R.bool.rail) && !television();
+    }
+
+    private void header(LinearLayout navigation, boolean inlineNavigation) {
+        boolean tablet = tabletNavigation();
+        var config = getResources().getConfiguration();
+        // Keep the title readable when the user expands both the font and the display scale.
+        boolean inlineActions = tablet && config.screenWidthDp >= 260 + 320 * config.fontScale;
+        LinearLayout h=row(); padding(h,tablet ? 24 : 20,tablet ? 10 : 14);
         ImageView mark=image(R.drawable.icon); mark.setBackground(bg(GREEN,12)); mark.setClipToOutline(true);
         h.addView(mark,dp(40),dp(40)); space(h,10);
-        LinearLayout name=column(); name.addView(text("Eco Mapello",21,INK,true));
+        LinearLayout name=column(); name.addView(text("Eco Mapello",tablet ? 18 : 21,INK,true));
         if (tab == 0 || data.imported()) {
             gap(name,2);
             name.addView(text(data.imported() ? data.municipality() + " · File importato" : "App non ufficiale",12,MUTED,false));
         }
         flex(h,name);
+        if (!television()) {
+            Button change = new Button(this);
+            change.setAllCaps(false);
+            change.setText("Comune ⌄");
+            change.setTextColor(GREEN);
+            change.setMinHeight(dp(48));
+            change.setPadding(dp(12),0,dp(12),0);
+            change.setBackground(withFocusRing(this,bg(MIST,16)));
+            change.setContentDescription("Cambia comune");
+            change.setOnClickListener(v -> Towns.pick(this));
+            space(h,12);
+            h.addView(change);
+            space(h,12);
+            favorite = new Button(this);
+            favorite.setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP,26);
+            favorite.setMinWidth(0);
+            favorite.setMinHeight(0);
+            favorite.setGravity(Gravity.CENTER);
+            favorite.setPadding(0,0,0,0);
+            favorite.setOnClickListener(v -> { Towns.pin(this,"mapello",false); updateFavorite(); });
+            updateFavorite();
+            h.addView(favorite,dp(48),dp(48));
+            h.setOnTouchListener(new View.OnTouchListener() {
+                float x,y;
+                @Override public boolean onTouch(View v,android.view.MotionEvent e) {
+                    if (e.getActionMasked()==0) { x=e.getX(); y=e.getY(); }
+                    if (e.getActionMasked()==1) {
+                        float dx=e.getX()-x;
+                        if (Math.abs(dx)>dp(55) && Math.abs(dx)>2*Math.abs(e.getY()-y)) Towns.swipe(MainActivity.this,dx<0);
+                        else v.performClick();
+                    }
+                    return true;
+                }
+            });
+        } else {
+            tvTownButton = button("Cambia comune",this::pickTvTown);
+            tvTownButton.setId(View.generateViewId());
+            h.addView(tvTownButton);
+        }
         root.addView(h);
+        if (tablet) {
+            LinearLayout actions = inlineActions ? h : row();
+            if (!inlineActions) {
+                actions.setGravity(Gravity.CENTER);
+                root.addView(actions);
+            } else space(actions,12);
+            var alerts = button("Promemoria", () -> Towns.center(this));
+            var reading = button("AA", () -> {
+                ReadableMode.set(this,!ReadableMode.enabled(this));
+                recreate();
+            });
+            reading.setMinWidth(dp(48));
+            reading.setContentDescription(ReadableMode.enabled(this)
+                ? "Disattiva modalità leggibile" : "Attiva modalità leggibile");
+            for (var control : new TextView[]{alerts, reading}) {
+                var outline = bg(WHITE,16);
+                outline.setStroke(dp(1),BORDER);
+                control.setBackground(outline);
+                actions.addView(control,WRAP_CONTENT,WRAP_CONTENT);
+                if (control==alerts) {
+                    space(actions,12);
+                    if (inlineNavigation) {
+                        actions.addView(navigation,WRAP_CONTENT,WRAP_CONTENT);
+                        space(actions,12);
+                    }
+                }
+            }
+        } else if (!television() && tab != 0) {
+            var alerts = button("Promemoria", () -> Towns.center(this));
+            var params = new LinearLayout.LayoutParams(WRAP_CONTENT,WRAP_CONTENT);
+            params.gravity = Gravity.CENTER_HORIZONTAL;
+            root.addView(alerts,params);
+        }
     }
     /** The text, or else the description, that identifies a control across {@link #render()}. */
     private static String focusKey(View view) {
@@ -288,6 +435,8 @@ public final class MainActivity extends Activity {
     private static View columnFocus(ViewGroup columns, View focused, int direction, View next) {
         View column = columnOf(columns, focused);
         if (column == null || columnOf(columns, next) == column) return next;
+        // Leave the rail at the top so remote controls without a Menu key can reach the town picker.
+        if (direction == View.FOCUS_UP && columnOf(columns,next) == null) return next;
         if (direction == View.FOCUS_UP || direction == View.FOCUS_DOWN) return null;
         if (direction != View.FOCUS_LEFT && direction != View.FOCUS_RIGHT) return next;
         Rect from = new Rect();
@@ -305,22 +454,172 @@ public final class MainActivity extends Activity {
     }
     /** Continues in the right pane when there is one. */
     private void secondPane() { if (second != null) body = second; }
+    // Fire TV and Android TV don't route to the touch WebView. Keep this selector usable
+    // with a D-pad alone, with an explicit row for each of Roncadelle's collection zones.
+    private View tvTownButton;
+    private LocalDate tvDay;
+    private AciSchedule tvCalendar;
+
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_MENU && television()) {
+            if (event.getRepeatCount() == 0) pickTvTown();
+            return true;
+        }
+        return super.onKeyDown(keyCode,event);
+    }
+
+    private void pickTvTown() {
+        int current = Arrays.asList(Towns.IDS).indexOf(Towns.selected(this));
+        var dialog = new AlertDialog.Builder(this).setTitle("Scegli il comune")
+            .setSingleChoiceItems(Towns.LABELS,current,(d,index) -> {
+                d.dismiss();
+                if (index == current) return;
+                Towns.remember(this,Towns.IDS[index]);
+                tab = 0;
+                shortcut = null;
+                tvDay = null;
+                selected = today;
+                render();
+            }).setNegativeButton("Annulla",null).show();
+        dialog.getListView().requestFocus();
+        dialog.getListView().setSelection(current);
+    }
+
+    private static final LocalDate TV_START = LocalDate.of(2026,1,1), TV_END = LocalDate.of(2027,12,31);
+
+    private TextView tvMove(String title, LocalDate destination) {
+        var control = button(title, () -> { tvDay = destination; render(); });
+        if (destination.isBefore(TV_START) || destination.isAfter(TV_END)) {
+            control.setEnabled(false);
+            control.setFocusable(false);
+            control.setAlpha(.45f);
+        }
+        return control;
+    }
+
+    private void tvSchedule(String town, String focus) {
+        if (tvCalendar == null || !tvCalendar.town.equals(town)) tvCalendar = AciSchedule.load(this,town);
+        var schedule = tvCalendar;
+        var day = tvDay == null ? schedule.featured(today,LocalTime.now(ROME)) : tvDay;
+        var full = java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM yyyy",IT);
+        var compact = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM",IT);
+        var top = row();
+        padding(top,12,10);
+        top.addView(image(switch(town) {
+            case "mascali" -> R.drawable.town_mascali;
+            case "acireale" -> R.drawable.town_acireale;
+            default -> R.drawable.town_roncadelle;
+        }),dp(48),dp(48));
+        space(top,12);
+        flex(top,text(schedule.label(),24,INK,true));
+        var change = button("Cambia comune",this::pickTvTown);
+        top.addView(change);
+        root.addView(top);
+
+        var scroll = new ScrollView(this);
+        var content = column();
+        padding(content,12,8);
+        scroll.addView(content);
+        root.addView(scroll,new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
+        var panels = row();
+        panels.setGravity(Gravity.TOP);
+        var left = column();
+        flex(panels,left);
+        var hero = card();
+        hero.setBackground(bg(GREEN,22));
+        hero.addView(small("Ritiro di " + day.format(full),LIME));
+        gap(hero,12);
+        hero.addView(text(schedule.summary(day),23,WHITE,true));
+        var materials = schedule.materials(day);
+        if (materials != null && !materials.isEmpty()) {
+            gap(hero,12);
+            var exposure = schedule.overnight() ? day.minusDays(1) : day;
+            var hint = schedule.overnight() ? " dalle " + schedule.hours(" alle ") + " del giorno dopo"
+                : " dalle " + schedule.hours(" alle ");
+            hero.addView(text("Esponi " + exposure.format(compact) + hint,16,WHITE,false));
+        }
+        left.addView(hero);
+        gap(left,14);
+        var days = row();
+        flex(days,tvMove("‹ Giorno",day.minusDays(1)));
+        space(days,8);
+        flex(days,button("Oggi",() -> { tvDay = today; render(); }));
+        space(days,8);
+        var tomorrow = tvMove("Giorno ›",day.plusDays(1));
+        flex(days,tomorrow);
+        left.addView(days);
+        gap(left,8);
+        var months = row();
+        flex(months,tvMove("‹ Mese precedente",day.minusMonths(1)));
+        space(months,8);
+        flex(months,tvMove("Mese successivo ›",day.plusMonths(1)));
+        left.addView(months);
+        space(panels,16);
+        var next = card();
+        next.addView(small("Giorni successivi",GREEN));
+        for (int i=1;i<=5 && !day.plusDays(i).isAfter(TV_END);i++) {
+            var date = day.plusDays(i);
+            gap(next,9);
+            var entry = row();
+            entry.addView(text(date.format(compact),15,GREEN,true),dp(94),WRAP_CONTENT);
+            flex(entry,text(schedule.summary(date),16,INK,false));
+            next.addView(entry);
+        }
+        if (!day.isBefore(TV_END)) next.addView(note("Non ci sono altre date in calendario."));
+        flex(panels,next);
+        content.addView(panels);
+        gap(content,14);
+        var footer = row();
+        flex(footer,note("App non ufficiale di Itera Labs. Verifica le variazioni sul calendario del Comune o del gestore."));
+        space(footer,16);
+        footer.addView(button("Privacy",() -> startActivity(new Intent(this,PrivacyActivity.class))));
+        content.addView(footer);
+        restoreFocus(focus,tomorrow.isEnabled() ? tomorrow : change);
+    }
+
     private void render() {
         String focus = focusTarget != null ? focusTarget : focusKey(root.findFocus());
         focusTarget = null;
         notificationsAllowed = Reminder.notificationsAllowed(this);
         selectedDetail=null;
-        root.removeAllViews(); header();
-        // Tablets and TVs get a side rail; the widest windows also get two panes that scroll on their own.
-        boolean rail = getResources().getBoolean(R.bool.rail);
+        root.removeAllViews();
+        if (this instanceof AlertsActivity) {
+            Towns.alertBar(this,root,"mapello");
+            body = pane(root);
+            settings();
+            return;
+        }
+        if (television() && !Towns.selected(this).equals("mapello")) {
+            tvSchedule(Towns.selected(this),focus);
+            return;
+        }
+        // Match the other towns' top navigation on tablets. Preserve the D-pad rail on TV.
+        boolean tablet = tabletNavigation();
+        boolean rail = getResources().getBoolean(R.bool.rail) && television();
+        boolean twoPanes = tab != 1 && getResources().getBoolean(R.bool.two_panes);
         LinearLayout area = root, navigation = column();
-        if (rail) {
+        var config = getResources().getConfiguration();
+        boolean inlineNavigation = tablet && config.screenWidthDp > 1120
+            && config.screenWidthDp >= 420 + 690 * config.fontScale;
+        header(navigation,inlineNavigation);
+        if (tablet && !inlineNavigation) {
+            var centered = new LinearLayout.LayoutParams(WRAP_CONTENT,WRAP_CONTENT);
+            centered.gravity = Gravity.CENTER_HORIZONTAL;
+            root.addView(navigation,centered);
+        }
+        if (tablet) {
+            View line = new View(this); line.setBackgroundColor(BORDER); root.addView(line,MATCH_PARENT,dp(1));
+        }
+        if (rail || twoPanes) {
             area = new LinearLayout(this) {
                 @Override public View focusSearch(View focused, int direction) {
-                    return columnFocus(this, focused, direction, super.focusSearch(focused, direction));
+                    var next = super.focusSearch(focused,direction);
+                    return rail ? columnFocus(this, focused, direction, next) : next;
                 }
             };
             root.addView(area, new LinearLayout.LayoutParams(MATCH_PARENT,0,1));
+        }
+        if (rail) {
             ScrollView scroll = new ScrollView(this); // Large fonts on short windows.
             scroll.addView(navigation);
             area.addView(scroll, WRAP_CONTENT, MATCH_PARENT);
@@ -328,7 +627,7 @@ public final class MainActivity extends Activity {
         }
         body = pane(area);
         // Reserve the full scrollable width for all seven days of the month.
-        second = tab != 1 && getResources().getBoolean(R.bool.two_panes) ? pane(area) : null;
+        second = twoPanes ? pane(area) : null;
         switch (tab) {
             case 0 -> home();
             case 1 -> calendar();
@@ -336,7 +635,7 @@ public final class MainActivity extends Activity {
             case 3 -> settings();
         }
         footer();
-        if (!rail) {
+        if (!rail && !tablet) {
             View line=new View(this); line.setBackgroundColor(BORDER); root.addView(line,MATCH_PARENT,dp(1));
             root.addView(navigation);
         }
@@ -345,26 +644,36 @@ public final class MainActivity extends Activity {
         padding(nav,rail?12:5,rail?8:4);
         navigation.addView(nav);
         for (int i=0;i<TABS.length;i++) {
-            if (!rail && largeLayout() && i == 2) {
+            if (!rail && largeLayout() && (!tablet || config.screenWidthDp < 250 + 230 * config.fontScale) && i == 2) {
                 nav = row();
                 padding(nav,5,4);
                 navigation.addView(nav);
             }
             final int page=i;
-            LinearLayout item=column(); item.setGravity(Gravity.CENTER); padding(item,rail?10:0,6);
+            LinearLayout item=tablet ? row() : column();
+            item.setGravity(Gravity.CENTER); padding(item,tablet ? 12 : rail ? 10 : 0,6);
+            if (tablet) item.setMinimumHeight(dp(48));
             int color=tab==i?GREEN:MUTED;
             if (tab==i) item.setBackground(bg(MIST,18));
             ImageView icon=image(NAV[i]); icon.setColorFilter(color);
-            item.addView(icon,dp(23),dp(23)); gap(item,4);
-            item.addView(text(TABS[i],12,color,tab==i),WRAP_CONTENT,WRAP_CONTENT); item.setSelected(tab==i);
+            int iconSize=dp(tablet ? 18 : 23);
+            item.addView(icon,iconSize,iconSize);
+            if (tablet) space(item,6); else gap(item,4);
+            item.addView(text(TABS[i],tablet ? 15 : 12,color,tab==i),WRAP_CONTENT,WRAP_CONTENT); item.setSelected(tab==i);
             item.setContentDescription(TABS[i]);
             if (tab == i) tabItem = item;
             action(item,()->{tab=page; shortcut=null; render();});
             if (rail) {
+                if (i == 0) {
+                    item.setId(View.generateViewId());
+                    item.setNextFocusUpId(tvTownButton.getId());
+                    tvTownButton.setNextFocusDownId(item.getId());
+                }
                 // Margins, not spacers: a wrapping column sizes to its match-parent children only if all are.
                 LinearLayout.LayoutParams stacked=new LinearLayout.LayoutParams(MATCH_PARENT,WRAP_CONTENT);
                 stacked.bottomMargin=dp(8); nav.addView(item,stacked);
-            } else flex(nav,item);
+            } else if (tablet) nav.addView(item,WRAP_CONTENT,WRAP_CONTENT);
+            else flex(nav,item);
         }
         restoreFocus(focus, tabItem);
     }
@@ -431,7 +740,45 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void offerNearbyTowns() {
+        var prefs=Towns.prefs(this);
+        if (television() || shortcut!=null || data.imported() || !Intent.ACTION_MAIN.equals(getIntent().getAction())
+                || !getIntent().hasCategory(Intent.CATEGORY_LAUNCHER) || prefs.contains("city") || prefs.contains("aci")
+                || prefs.getBoolean("townOfferSeen",false) || !Towns.favorites(this).isEmpty()
+                || !Reminder.rules(this).isEmpty()) return;
+        LinearLayout offer=card();
+        var title=row();
+        flex(title,text("Il tuo comune è Mapello?",18,INK,true));
+        var close=button("×",()->{
+            prefs.edit().putBoolean("townOfferSeen",true).apply();
+            offer.setVisibility(View.GONE);
+        });
+        close.setMinWidth(dp(48));
+        close.setContentDescription("Chiudi suggerimento comune");
+        title.addView(close);
+        offer.addView(title);
+        gap(offer,6);
+        offer.addView(text("Acireale, Mapello, Mascali e Roncadelle. Ordina per distanza senza salvare la posizione.",14,MUTED,false));
+        gap(offer,10);
+        var nearby=button("Usa la mia posizione",()->TownPicker.show(this,true));
+        var all=button("Tutti i comuni",()->Towns.pick(this));
+        var actions=getResources().getConfiguration().screenWidthDp>=420 && !largeLayout()?row():column();
+        if (actions.getOrientation()==LinearLayout.HORIZONTAL) {
+            flex(actions,nearby);
+            space(actions,8);
+            flex(actions,all);
+        } else {
+            actions.addView(nearby);
+            gap(actions,6);
+            actions.addView(all);
+        }
+        offer.addView(actions);
+        body.addView(offer);
+        gap(body,10);
+    }
+
     private void home() {
+        offerNearbyTowns();
         if (shortcut != null) {
             body.addView(queryCard(shortcut.resolve(data, today)));
             gap(body, 12);
@@ -485,8 +832,9 @@ public final class MainActivity extends Activity {
         }
         gap(body,14);
         boolean hasReminders = !Reminder.rules(this).isEmpty();
-        TextView reminder = button(hasReminders ? "Gestisci promemoria" : "Crea un promemoria", () -> {
-            if (hasReminders) { tab = 3; render(); }
+        TextView reminder = button(!television() ? "Promemoria e preferiti" : hasReminders ? "Gestisci promemoria" : "Crea un promemoria", () -> {
+            if (!television()) Towns.center(this);
+            else if (hasReminders) { tab = 3; render(); }
             else chooseReminder();
         });
         reminder.setTextColor(WHITE);
@@ -665,6 +1013,7 @@ public final class MainActivity extends Activity {
         hint.setGravity(Gravity.CENTER);
         padding(hint,8,10);
         grid.addView(hint);
+        int detailPosition = grid.getChildCount();
         LinearLayout weekdays=row();
         String[] labels = wide && !largeLayout() ? new String[]{"Lun","Mar","Mer","Gio","Ven","Sab","Dom"}
             : new String[]{"L","M","M","G","V","S","D"};
@@ -705,32 +1054,60 @@ public final class MainActivity extends Activity {
                 grid.addView(line,MATCH_PARENT,dp(1));
             }
         }
-        body.addView(grid); gap(body,12);
         LinearLayout detail=card();
         selectedDetail=detail;
-        detail.addView(small(DAY.format(selected)+" sera",GREEN)); gap(detail,9);
         LocalDate pickup=selected.plusDays(1);
+        boolean acrossYears = pickup.getYear()!=selected.getYear();
+        String evening = DAY.format(selected) + (acrossYears ? " " + selected.getYear() : "") + " sera";
+        String morning = DAY.format(pickup) + (acrossYears ? " " + pickup.getYear() : "");
+        detail.addView(text(capital(evening),16,GREEN,true));
+        gap(detail,4);
+        boolean empty = data.on(pickup).isEmpty();
+        String outcome = !data.covers(pickup) ? "Calendario non disponibile per "
+            : empty ? "Nessun ritiro " : "Ritiro ";
+        detail.addView(note(outcome + morning));
+        gap(detail,8);
         if (data.isCorrected(pickup)) {
             detail.addView(small("Correzione personale",GREEN));
             gap(detail,8);
         }
-        if(data.on(pickup).isEmpty()) detail.addView(text(data.covers(pickup)?"Niente da esporre":"Calendario non disponibile",18,INK,true));
-        else {
+        if (empty && data.covers(pickup)) detail.addView(text("Niente da esporre",18,INK,true));
+        if (!empty) {
             LinearLayout badges=badges(); chips(badges,pickup); detail.addView(badges); gap(detail,8);
-            detail.addView(note("Ritiro "+DAY.format(pickup)+". " + exposureNote()));
+            detail.addView(note(exposureNote()));
         }
-        body.addView(detail); gap(body,12);
-        if (data.covers(pickup)) {
-            body.addView(button("Correggi sul mio dispositivo", () -> chooseCorrection(pickup)));
-            gap(body,8);
-            if (data.isCorrected(pickup)) {
-                body.addView(button("Ripristina il calendario originale", () -> confirmRestore(pickup)));
-                gap(body,8);
-                body.addView(button("Segnala l’errore via email  ↗", () -> reportCorrection(pickup)));
-                gap(body,8);
+        boolean tablet = tabletNavigation();
+        TextView correct = data.covers(pickup)
+            ? button("Correggi sul mio dispositivo", () -> chooseCorrection(pickup)) : null;
+        TextView back = !selected.equals(today) ? button("Torna a oggi", () -> selectEvening(today)) : null;
+        if (tablet) {
+            detail.setBackground(bg(MIST,16));
+            if (correct != null || back != null) {
+                var controls = row();
+                controls.setGravity(Gravity.CENTER);
+                for (var control : new TextView[]{back,correct}) {
+                    if (control == null) continue;
+                    if (controls.getChildCount()>0) space(controls,10);
+                    control.setBackground(bg(WHITE,16));
+                    flex(controls,control);
+                }
+                gap(detail,10);
+                detail.addView(controls);
             }
+            grid.addView(detail,detailPosition);
         }
-        if (!selected.equals(today)) body.addView(button("Torna a oggi", () -> selectEvening(today)));
+        body.addView(grid); gap(body,12);
+        if (!tablet) {
+            body.addView(detail); gap(body,12);
+            if (correct != null) { body.addView(correct); gap(body,8); }
+        }
+        if (data.isCorrected(pickup)) {
+            body.addView(button("Ripristina il calendario originale", () -> confirmRestore(pickup)));
+            gap(body,8);
+            body.addView(button("Segnala l’errore via email  ↗", () -> reportCorrection(pickup)));
+            gap(body,8);
+        }
+        if (!tablet && back != null) body.addView(back);
         int year = CalendarExport.yearOfPickup(selected);
         gap(body,12);
         if (CalendarExport.hasPickups(data, year)) {
@@ -1095,11 +1472,11 @@ public final class MainActivity extends Activity {
     }
 
     private void settings() {
-        boolean widgets = getPackageManager().hasSystemFeature(PackageManager.FEATURE_APP_WIDGETS);
+        boolean widgets = !(this instanceof AlertsActivity) && getPackageManager().hasSystemFeature(PackageManager.FEATURE_APP_WIDGETS);
         body.addView(text(widgets ? "Promemoria e widget" : "Promemoria",25,INK,true)); gap(body,12);
         List<ReminderRules.Rule> rules = Reminder.rules(this);
         if (rules.isEmpty()) body.addView(text("Promemoria disattivati",17,INK,true));
-        if (!rules.isEmpty() && !notificationsAllowed) {
+        if (!notificationsAllowed) {
             body.addView(button("Notifiche bloccate · Impostazioni",this::openNotificationSettings));
         }
         gap(body,8);
@@ -1132,6 +1509,7 @@ public final class MainActivity extends Activity {
             body.addView(reminder);
         }
         gap(body,12); body.addView(button("+ Aggiungi promemoria", this::chooseReminder));
+        if (this instanceof AlertsActivity) return;
         AppWidgetManager manager=AppWidgetManager.getInstance(this);
         if (widgets && manager != null) {
             gap(body,12);
@@ -1145,7 +1523,7 @@ public final class MainActivity extends Activity {
                                     Toast.makeText(this,"Aggiungi il widget dal menu della Home.",Toast.LENGTH_LONG).show();
                             }).setNegativeButton("Annulla", null).show();
                 }));
-            } else body.addView(note("Tieni premuta la schermata Home, scegli Widget e cerca Eco Mapello."));
+            } else body.addView(note("Tieni premuta la schermata Home, scegli Widget e cerca Eco Calendario."));
         }
         secondPane();
         heading("Calendario attivo");
@@ -1169,13 +1547,18 @@ public final class MainActivity extends Activity {
         outset.setMargins(-dp(8),0,-dp(8),0);
         body.addView(readable,outset);
         body.addView(note("Ingrandisce i testi dell’app. Se nelle impostazioni hai già scelto testi più grandi, restano così."));
+        if (!television()) {
+            heading("Assistenti IA");
+            body.addView(note("Per ricevere avvisi da Dot, Muse o altri assistenti servono attività programmate. La richiesta usa solo i calendari pubblici."));
+            body.addView(button("Prepara la richiesta sul sito ↗", () -> open("https://eco.iteralabs.io/assistenti/#" + Towns.selected(this))));
+        }
         heading("Privacy");
         body.addView(button("Leggi l’informativa sulla privacy", () -> startActivity(new Intent(this, PrivacyActivity.class))));
         gap(body,10); body.addView(note("L’informativa si legge anche senza Internet. I link alle fonti e ai contatti sono facoltativi e aprono il browser o l’app email."));
         gap(body,10); body.addView(button("Avvisi open source", () -> startActivity(
             new Intent(this, PrivacyActivity.class).putExtra(PrivacyPolicy.SHOW_NOTICES, true))));
-        heading("Eco Mapello · " + BuildConfig.VERSION_NAME);
-        body.addView(note("Un’app di Itera Labs SRL.")); gap(body,8);
+        heading("Eco Calendario · " + BuildConfig.VERSION_NAME);
+        body.addView(note("Itera Labs Srl · Via Torquato Tasso 21, 95024 Acireale (CT) · P. IVA 06206550870")); gap(body,8);
         body.addView(note("Contiene i calendari dal 2025 al 2027. Fonte 2027: Silea. Per eventuali variazioni consulta sempre la fonte ufficiale. Puoi importare nuovi calendari da un file CSV."));
         gap(body,12);
         body.addView(button(SUPPORT_EMAIL + " · app email  ↗", () -> open("mailto:" + SUPPORT_EMAIL)));
@@ -1204,8 +1587,7 @@ public final class MainActivity extends Activity {
         },initial.getHour(), initial.getMinute(),true).show();
     }
     private void openNotificationSettings() {
-        try { startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName())); }
-        catch (ActivityNotFoundException e) { Toast.makeText(this,"Apri le impostazioni del dispositivo e consenti le notifiche di Eco Mapello.",Toast.LENGTH_LONG).show(); }
+        ReminderCenterActivity.notificationSettings(this, Reminder.CHANNEL);
     }
     private void saveRequested() {
         if(!Reminder.notificationsAllowed(this)) {
@@ -1220,6 +1602,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
+        if (code == TownPicker.LOCATION) { TownPicker.permissionResult(this); return; }
         if (code == SEARCH_CAMERA || code == SEARCH_LABEL) {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) startScanner(code);
             else if (code == SEARCH_LABEL) {

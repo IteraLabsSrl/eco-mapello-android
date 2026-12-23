@@ -1,9 +1,11 @@
-Find out what to put outside tonight and when it will be picked up in Mapello, Italy. Eco Mapello is an independent, unofficial app in Italian. It does not represent the municipality of Mapello or Silea.
+Eco Calendario is an independent, unofficial app for four Italian towns. It does not represent municipalities or waste collection providers. The interface is in Italian.
 
-Browse the calendar through 31 December 2027, search the sorting guide and set local reminders by material. If a date changes, you can edit it on your device and restore the original schedule later. Reminders and the widget on supported devices reflect your changes.
+Search by name or province, even with a typo. On supported phones and tablets, optional approximate location sorts towns by distance without storing coordinates. You select the town. For Roncadelle, check your street and pick Zone 1 or 2.
 
-The calendar and guide work offline from the first launch. No account or ads. This edition does not require Google Play services and does not sync changes with watches. Reporting changes by email is optional.
+View household schedules through 31 December 2027. Search the local sorting guide, set favourites, manage local reminders and edit collection dates on your device. Check the town on your home screen widget or use a remote on Android TV.
 
-Type packaging components on separate lines. If your device has a rear camera, you can also identify an object or read one code at a time. Images are processed on the device and never saved. Check the draft and any warnings on the package before confirming. Optional voice search uses a system service that may require internet access.
+In Mapello’s guide, enter packaging codes manually or scan one code at a time on compatible devices. Local recognition can be wrong. Check the label. Only use this for empty packaging without hazard symbols.
 
-Check announcements from the municipality and Silea for service changes. Update the app to get the next year's calendar.
+The app works offline without an account, ads or Google Play services. This edition does not sync with watches. Optional email, external websites and system voice services may use the Internet.
+
+Official notices take precedence for holidays and collection changes. Sources and set-out times are available at https://eco.iteralabs.io/mobile/support.html#fonti

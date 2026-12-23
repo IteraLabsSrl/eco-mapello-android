@@ -41,23 +41,29 @@ final class CalendarData {
     private final Map<LocalDate, List<Kind>> corrections;
 
     static synchronized CalendarData get(Context context) {
-        if (cached == null) {
-            CalendarFile file = new CalendarProfiles(context).active();
-            NavigableMap<LocalDate,List<Kind>> entries = file == null ? included(context) : file.pickups();
-            Map<LocalDate, List<Kind>> corrections = new HashMap<>();
-            for (var entry : correctionsFor(context, file == null ? null : file.id()).getAll().entrySet()) {
-                if (entry.getKey().startsWith("_")) continue;
-                // A damaged or retired entry is skipped: one bad value must not stop every start.
-                try {
-                    List<Kind> kinds = new ArrayList<>();
-                    String saved = (String) entry.getValue();
-                    if (!saved.isEmpty()) for (String material : saved.split(",")) kinds.add(Kind.valueOf(material));
-                    corrections.put(LocalDate.parse(entry.getKey()), Collections.unmodifiableList(kinds));
-                } catch (RuntimeException ignored) { }
-            }
-            cached = new CalendarData(entries, corrections, file);
-        }
+        if (cached == null) cached = load(context,new CalendarProfiles(context).active());
         return cached;
+    }
+
+    static CalendarData bundled(Context context) {
+        CalendarData active = get(context);
+        return active.imported() ? load(context,null) : active;
+    }
+
+    private static CalendarData load(Context context, CalendarFile file) {
+        NavigableMap<LocalDate,List<Kind>> entries = file == null ? included(context) : file.pickups();
+        Map<LocalDate, List<Kind>> corrections = new HashMap<>();
+        for (var entry : correctionsFor(context, file == null ? null : file.id()).getAll().entrySet()) {
+            if (entry.getKey().startsWith("_")) continue;
+            // A damaged or retired entry is skipped: one bad value must not stop every start.
+            try {
+                List<Kind> kinds = new ArrayList<>();
+                String saved = (String) entry.getValue();
+                if (!saved.isEmpty()) for (String material : saved.split(",")) kinds.add(Kind.valueOf(material));
+                corrections.put(LocalDate.parse(entry.getKey()), Collections.unmodifiableList(kinds));
+            } catch (RuntimeException ignored) { }
+        }
+        return new CalendarData(entries, corrections, file);
     }
 
     private static NavigableMap<LocalDate,List<Kind>> included(Context context) {

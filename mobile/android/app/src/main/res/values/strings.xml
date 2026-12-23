@@ -1,6 +1,6 @@
 <resources>
     <color name="petrol">#075E54</color>
-    <string name="app_name">Eco Mapello</string>
+    <string name="app_name">Eco Calendario</string>
     <string name="shortcut_ritirooggi">Ritiro oggi</string>
     <string name="shortcut_ritirodomani">Ritiro domani</string>
     <string name="shortcut_esposizionestasera">Esponi stasera</string>

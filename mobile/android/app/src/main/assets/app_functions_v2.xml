@@ -3,7 +3,18 @@
     <appfunction>
         <id>ritiroOggi</id>
         <functionId>ritiroOggi</functionId>
-        <description>Quali rifiuti vengono ritirati oggi nel calendario attivo (Mapello o comune importato), secondo la data di Europe/Rome. Risponde a domande come «cosa ritirano oggi», «cosa passa oggi», «che raccolta c’è oggi». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <description>Quali rifiuti vengono ritirati oggi nel comune richiesto oppure nel calendario attivo, secondo la data di Europe/Rome. Risponde a domande come «cosa ritirano oggi», «cosa passa oggi», «che raccolta c’è oggi». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <parameters>
+            <id>comune</id>
+            <name>comune</name>
+            <description>Località richiesta, ad esempio Mapello, Acireale, Mascali, Roncadelle zona 1 o Roncadelle zona 2. Se omessa usa il calendario attivo. Per Roncadelle chiedi la zona se manca.</description>
+            <isRequired>false</isRequired>
+            <dataTypeMetadata>
+                <id>string</id>
+                <isNullable>true</isNullable>
+                <type>8</type>
+            </dataTypeMetadata>
+        </parameters>
         <response>
             <id>response</id>
             <valueType>
@@ -16,7 +27,18 @@
     <appfunction>
         <id>ritiroDomani</id>
         <functionId>ritiroDomani</functionId>
-        <description>Quali rifiuti vengono ritirati domani nel calendario attivo (Mapello o comune importato), secondo la data di Europe/Rome. Risponde a domande come «cosa ritirano domani», «cosa passa domani», «che raccolta c’è domani». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <description>Quali rifiuti vengono ritirati domani nel comune richiesto oppure nel calendario attivo, secondo la data di Europe/Rome. Risponde a domande come «cosa ritirano domani», «cosa passa domani», «che raccolta c’è domani». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <parameters>
+            <id>comune</id>
+            <name>comune</name>
+            <description>Località richiesta, ad esempio Mapello, Acireale, Mascali, Roncadelle zona 1 o Roncadelle zona 2. Se omessa usa il calendario attivo. Per Roncadelle chiedi la zona se manca.</description>
+            <isRequired>false</isRequired>
+            <dataTypeMetadata>
+                <id>string</id>
+                <isNullable>true</isNullable>
+                <type>8</type>
+            </dataTypeMetadata>
+        </parameters>
         <response>
             <id>response</id>
             <valueType>
@@ -29,7 +51,18 @@
     <appfunction>
         <id>esposizioneStasera</id>
         <functionId>esposizioneStasera</functionId>
-        <description>Quali rifiuti esporre questa sera nel calendario attivo (Mapello o comune importato) per il ritiro di domani, nel fuso Europe/Rome. L’app indica la sera prima del ritiro, quindi usala per domande come «cosa devo buttare oggi», «cosa butto stasera», «cosa porto fuori stasera», «quale bidone esporre stasera». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <description>Quali rifiuti esporre questa sera nel comune richiesto oppure nel calendario attivo per il ritiro di domani, nel fuso Europe/Rome. Ad Acireale specifica la fascia del mattino. Usala per domande come «cosa devo buttare oggi», «cosa butto stasera», «cosa porto fuori stasera», «quale bidone esporre stasera». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <parameters>
+            <id>comune</id>
+            <name>comune</name>
+            <description>Località richiesta, ad esempio Mapello, Acireale, Mascali, Roncadelle zona 1 o Roncadelle zona 2. Se omessa usa il calendario attivo. Per Roncadelle chiedi la zona se manca.</description>
+            <isRequired>false</isRequired>
+            <dataTypeMetadata>
+                <id>string</id>
+                <isNullable>true</isNullable>
+                <type>8</type>
+            </dataTypeMetadata>
+        </parameters>
         <response>
             <id>response</id>
             <valueType>
@@ -42,7 +75,18 @@
     <appfunction>
         <id>esposizioneDomaniSera</id>
         <functionId>esposizioneDomaniSera</functionId>
-        <description>Quali rifiuti esporre domani sera nel calendario attivo (Mapello o comune importato) per il ritiro del giorno successivo, nel fuso Europe/Rome. Usala per domande come «cosa devo buttare domani», «cosa butto domani sera», «cosa porto fuori domani sera». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <description>Quali rifiuti esporre domani sera nel comune richiesto oppure nel calendario attivo per il ritiro del giorno successivo, nel fuso Europe/Rome. Usala per domande come «cosa devo buttare domani», «cosa butto domani sera», «cosa porto fuori domani sera». Restituisce una risposta in italiano con la data e i materiali, l’assenza di ritiri o la mancata disponibilità del calendario.</description>
+        <parameters>
+            <id>comune</id>
+            <name>comune</name>
+            <description>Località richiesta, ad esempio Mapello, Acireale, Mascali, Roncadelle zona 1 o Roncadelle zona 2. Se omessa usa il calendario attivo. Per Roncadelle chiedi la zona se manca.</description>
+            <isRequired>false</isRequired>
+            <dataTypeMetadata>
+                <id>string</id>
+                <isNullable>true</isNullable>
+                <type>8</type>
+            </dataTypeMetadata>
+        </parameters>
         <response>
             <id>response</id>
             <valueType>

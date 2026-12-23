@@ -50,11 +50,14 @@ public final class Reminder extends BroadcastReceiver {
         return rules;
     }
 
+    static boolean blocked(NotificationManager manager, String id) {
+        NotificationChannel channel = manager.getNotificationChannel(id);
+        return channel != null && channel.getImportance() == NotificationManager.IMPORTANCE_NONE;
+    }
+
     static boolean notificationsAllowed(Context context) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        NotificationChannel channel = manager.getNotificationChannel(CHANNEL);
-        return manager.areNotificationsEnabled()
-            && (channel == null || channel.getImportance() != NotificationManager.IMPORTANCE_NONE);
+        return manager.areNotificationsEnabled() && !blocked(manager,CHANNEL);
     }
 
     static void set(Context context, Kind kind, LocalTime previous, LocalTime time) {
@@ -66,7 +69,7 @@ public final class Reminder extends BroadcastReceiver {
         for (LocalTime value : times) saved.add(value.toString());
         prefs(context).edit().putString(timeKey(kind), times.isEmpty() ? null : saved.toString()).apply();
         scheduleNext(context, Instant.now());
-        if (time == null && rules(context).isEmpty()) context.getSystemService(NotificationManager.class).cancelAll();
+        if (time == null && rules(context).isEmpty()) clearDelivered(context);
     }
 
     // A check applies to one collection date in one profile, never to the recurring rules.
@@ -77,6 +80,10 @@ public final class Reminder extends BroadcastReceiver {
         if (saved == null) return null;
         try { return LocalDate.parse(saved); }
         catch (DateTimeException badDate) { return null; }
+    }
+
+    static boolean isDone(Context context, LocalDate pickup, CalendarData data) {
+        return pickup.equals(doneDate(context,data));
     }
 
     static boolean isDone(Context context, LocalDate pickup) {
@@ -95,8 +102,15 @@ public final class Reminder extends BroadcastReceiver {
         prefs(context).edit().remove("done.import-" + id).apply();
     }
 
+    private static void clearDelivered(Context context) {
+        NotificationManager m = context.getSystemService(NotificationManager.class);
+        for (var item : m.getActiveNotifications()) {
+            if (CHANNEL.equals(item.getNotification().getChannelId())) m.cancel(item.getId());
+        }
+    }
+
     static void profileChanged(Context context) {
-        context.getSystemService(NotificationManager.class).cancelAll();
+        clearDelivered(context);
         scheduleNext(context, Instant.now());
     }
 
@@ -115,7 +129,7 @@ public final class Reminder extends BroadcastReceiver {
         }
     }
 
-    private static Instant scheduledAt(Context context) {
+    static Instant scheduledAt(Context context) {
         long millis = prefs(context).getLong(SCHEDULED_AT, 0);
         return millis == 0 ? null : Instant.ofEpochMilli(millis);
     }
@@ -182,6 +196,9 @@ public final class Reminder extends BroadcastReceiver {
         String pickupLine = data.municipality() + " · Ritiro " + DAY.format(pickup);
         Bundle details = new Bundle();
         details.putString(PICKUP_DATE, pickup.toString());
+        Intent destination = new Intent(context, MainActivity.class).setAction("pickup.mapello."+data.profileKey()+"."+pickup)
+            .putExtra("town","mapello").putExtra("pickupDay",pickup.toString()).putExtra("profile",data.profileKey())
+            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         Notification notification = new Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.leaf).setColor(0xFF075E54)
             .setContentTitle((afterMidnight ? "Esponi entro le 05:30 · " : "Stasera esponi · ") + materials)
@@ -189,7 +206,7 @@ public final class Reminder extends BroadcastReceiver {
             .setExtras(details)
             .setStyle(new Notification.BigTextStyle().setBigContentTitle(afterMidnight ? "Esponi entro le 05:30" : "Stasera esponi")
                 .bigText(materials + "\n" + pickupLine))
-            .setContentIntent(WasteWidget.open(context)).setAutoCancel(true)
+            .setContentIntent(PendingIntent.getActivity(context,0,destination,PendingIntent.FLAG_IMMUTABLE)).setAutoCancel(true)
             .setTimeoutAfter(Duration.between(now, CalendarData.exposureEnd(pickup)).toMillis())
             .build();
         int minute = scheduled.atZone(ROME).toLocalTime().toSecondOfDay() / 60;

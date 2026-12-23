@@ -1,0 +1,12 @@
+{
+  "name": "eco-calendario-towns",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "lucide": "1.94.0",
+    "vite": "8.4.4"
+  },
+  "scripts": {
+    "build": "node cities/acireale/build.js"
+  }
+}

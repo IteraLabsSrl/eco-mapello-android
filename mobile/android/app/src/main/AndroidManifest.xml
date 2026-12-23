@@ -1,24 +1,62 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.network" android:required="false" />
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <!-- One APK for phones, tablets and Android TV: D-pad is enough. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
-    <application android:allowBackup="false" android:label="@string/app_name"
+    <application android:name=".EcoApplication" android:allowBackup="false" android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher" android:banner="@drawable/tv_banner" android:theme="@style/AppTheme"
         android:usesCleartextTraffic="false" android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_rules">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
             </intent-filter>
-            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
+        <activity-alias android:name=".MapelloIcon" android:targetActivity=".MainActivity" android:exported="true" android:icon="@mipmap/ic_launcher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".AcirealeIcon" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/launcher" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".RoncadelleIcon" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@mipmap/ron_launcher" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".MascaliIcon" android:targetActivity=".MainActivity" android:exported="true" android:enabled="false" android:icon="@drawable/mascali" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
+        <activity android:name=".ReminderCenterActivity" android:exported="false"/>
+        <activity android:name=".AlertsActivity" android:exported="false"/>
+        <activity android:name=".AcirealeActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <activity android:name=".WidgetConfigActivity" android:exported="true" android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
+        </activity>
+        <receiver android:name="io.iteralabs.ecoacireale.Reminders" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
+        </receiver>
         <activity android:name=".ObjectCameraActivity" android:exported="false" />
         <activity android:name=".PrivacyActivity" android:exported="false" />
         <service android:name=".CalendarFunctions" android:exported="true"

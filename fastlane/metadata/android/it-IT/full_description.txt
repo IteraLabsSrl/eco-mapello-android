@@ -1,9 +1,11 @@
-Cosa si espone stasera a Mapello? Apri Eco Mapello per vedere quali materiali preparare e quando passerà la raccolta. L’app è indipendente e non ufficiale. Non rappresenta il Comune di Mapello né Silea.
+Eco Calendario è un’app indipendente e non ufficiale per Acireale, Mapello, Mascali e Roncadelle. Non rappresenta i Comuni né i gestori della raccolta.
 
-Consulta il calendario fino al 31 dicembre 2027, cerca un oggetto nella guida e scegli gli orari dei promemoria per materiale. Se una raccolta cambia, puoi correggerla sul dispositivo e ripristinare il calendario originale quando vuoi. I promemoria e il widget sui dispositivi compatibili tengono conto delle correzioni.
+Cerca il comune anche con un refuso. Se vuoi, usa la posizione approssimativa per ordinare i comuni per distanza. La scelta resta manuale e le coordinate non vengono conservate. A Roncadelle verifica la zona 1 o 2 in base alla via.
 
-Il calendario e la guida sono inclusi e funzionano senza rete. Nessuna pubblicità e nessun account. Questa versione non richiede i servizi Google e non sincronizza le correzioni con gli orologi. Le segnalazioni via email sono facoltative.
+Consulta i ritiri domestici fino al 31 dicembre 2027. Cerca un oggetto nella guida locale, scegli i preferiti, gestisci i promemoria e correggi una data sul dispositivo. I widget indicano il comune scelto. Su Android TV puoi usare il telecomando.
 
-Scrivi più componenti di un imballaggio, uno per riga. Se hai una fotocamera posteriore puoi anche inquadrare un oggetto o leggere un codice alla volta. L’analisi avviene sul dispositivo, senza salvare le foto. Controlla la bozza e le avvertenze prima di verificare i materiali. La ricerca vocale facoltativa usa il servizio del sistema e può richiedere Internet.
+Nella guida di Mapello scrivi i codici dell’etichetta o, sui dispositivi compatibili, inquadra un codice alla volta. Il riconoscimento locale può sbagliare. Verifica testo e materiali. Solo per imballaggi vuoti e senza simboli di pericolo.
 
-Per avvisi e variazioni consulta le comunicazioni del Comune di Mapello e di Silea. Per le nuove annualità occorre aggiornare l’app.
+L’app funziona offline, senza account, pubblicità o servizi Google Play. Questa edizione non sincronizza i dati con gli orologi. Email, siti esterni e ricerca vocale del sistema possono richiedere Internet.
+
+Per festività e variazioni fanno fede gli avvisi del Comune o del gestore. Fonti e orari su https://eco.iteralabs.io/mobile/support.html#fonti
